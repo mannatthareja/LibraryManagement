@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | LibBrigade</title>
+
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+    <!-- ================= HEADER ================= -->
+    <header class="admin-header">
+
+        <div class="logo">
+            <h1>LibBrigade</h1>
+            <span>Admin Panel</span>
+        </div>
+
+        <div class="admin-profile">
+            <span>Welcome, Admin</span>
+            <button id="logoutBtn">Logout</button>
+        </div>
+
+    </header>
+
+
+    <!-- ================= LAYOUT ================= -->
+    <div class="admin-layout">
+
+        <!-- ================= SIDEBAR ================= -->
+        <aside class="sidebar">
+
+            <nav>
+
+                <button class="nav-item active" data-section="dashboard">
+                    Dashboard
+                </button>
+
+                <button class="nav-item" data-section="students">
+                    Students
+                </button>
+
+                <button class="nav-item" data-section="librarians">
+                    Librarians
+                </button>
+
+                <button class="nav-item" data-section="books">
+                    Books
+                </button>
+
+                <button class="nav-item" data-section="transactions">
+                    Transactions
+                </button>
+
+            </nav>
+
+        </aside>
+
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <main class="main-content">
+
+
+            <!-- ================= DASHBOARD ================= -->
+            <section id="dashboard" class="content-section active">
+
+                <div class="section-header">
+
+                    <div>
+                        <h2>Dashboard</h2>
+                        <p>Overview of library activities</p>
+                    </div>
+
+                </div>
+
+
+                <!-- STATISTICS -->
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon">
+                            👨‍🎓
+                        </div>
+
+                        <div>
+                            <p>Total Students</p>
+                            <h3 id="totalStudents">0</h3>
+                        </div>
+
+                    </div>
+
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon">
+                            📚
+                        </div>
+
+                        <div>
+                            <p>Total Books</p>
+                            <h3 id="totalBooks">0</h3>
+                        </div>
+
+                    </div>
+
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon">
+                            👩‍💼
+                        </div>
+
+                        <div>
+                            <p>Total Librarians</p>
+                            <h3 id="totalLibrarians">0</h3>
+                        </div>
+
+                    </div>
+
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon">
+                            📖
+                        </div>
+
+                        <div>
+                            <p>Available Copies</p>
+                            <h3 id="availableCopies">0</h3>
+                        </div>
+
+                    </div>
+
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon">
+                            📤
+                        </div>
+
+                        <div>
+                            <p>Issued Books</p>
+                            <h3 id="issuedBooks">0</h3>
+                        </div>
+
+                    </div>
+
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon">
+                            ⚠️
+                        </div>
+
+                        <div>
+                            <p>Overdue Books</p>
+                            <h3 id="overdueBooks">0</h3>
+                        </div>
+
+                    </div>
+
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon">
+                            💰
+                        </div>
+
+                        <div>
+                            <p>Total Fines</p>
+                            <h3 id="totalFines">₹0</h3>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- QUICK INFORMATION -->
+
+                <div class="dashboard-grid">
+
+                    <div class="panel">
+
+                        <div class="panel-header">
+                            <h3>Recent Transactions</h3>
+
+                            <button
+                                class="view-all-btn"
+                                data-section="transactions">
+                                View All
+                            </button>
+                        </div>
+
+                        <div id="recentTransactions">
+                            <!-- Transactions will be inserted by JavaScript -->
+                        </div>
+
+                    </div>
+
+
+                    <div class="panel">
+
+                        <div class="panel-header">
+                            <h3>Book Availability</h3>
+                        </div>
+
+                        <div id="bookAvailability">
+                            <!-- Book information will be inserted by JavaScript -->
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- ================= STUDENTS ================= -->
+            <section id="students" class="content-section">
+
+                <div class="section-header">
+
+                    <div>
+                        <h2>Student Management</h2>
+                        <p>Manage registered students</p>
+                    </div>
+
+                    <button id="addStudentBtn" class="primary-btn">
+                        + Add Student
+                    </button>
+
+                </div>
+
+
+                <div class="toolbar">
+
+                    <input
+                        type="text"
+                        id="studentSearch"
+                        placeholder="Search students..."
+                    >
+
+                    <select id="studentStatusFilter">
+
+                        <option value="all">
+                            All Status
+                        </option>
+
+                        <option value="active">
+                            Active
+                        </option>
+
+                        <option value="inactive">
+                            Inactive
+                        </option>
+
+                    </select>
+
+                    <select id="studentSort">
+
+                        <option value="name">
+                            Sort by Name
+                        </option>
+
+                        <option value="joinedDate">
+                            Sort by Joined Date
+                        </option>
+
+                        <option value="semester">
+                            Sort by Semester
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Semester</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="studentsTableBody">
+                            <!-- Students inserted by JavaScript -->
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- ================= LIBRARIANS ================= -->
+            <section id="librarians" class="content-section">
+
+                <div class="section-header">
+
+                    <div>
+                        <h2>Librarian Management</h2>
+                        <p>Manage library staff</p>
+                    </div>
+
+                    <button id="addLibrarianBtn" class="primary-btn">
+                        + Add Librarian
+                    </button>
+
+                </div>
+
+
+                <div class="toolbar">
+
+                    <input
+                        type="text"
+                        id="librarianSearch"
+                        placeholder="Search librarians..."
+                    >
+
+                    <select id="librarianStatusFilter">
+
+                        <option value="all">
+                            All Status
+                        </option>
+
+                        <option value="active">
+                            Active
+                        </option>
+
+                        <option value="inactive">
+                            Inactive
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="librariansTableBody">
+                            <!-- Librarians inserted by JavaScript -->
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- ================= BOOKS ================= -->
+            <section id="books" class="content-section">
+
+                <div class="section-header">
+
+                    <div>
+                        <h2>Book Management</h2>
+                        <p>Manage library books and inventory</p>
+                    </div>
+
+                    <button id="addBookBtn" class="primary-btn">
+                        + Add Book
+                    </button>
+
+                </div>
+
+
+                <div class="toolbar">
+
+                    <input
+                        type="text"
+                        id="bookSearch"
+                        placeholder="Search by title, author or ISBN..."
+                    >
+
+
+                    <select id="bookCategoryFilter">
+
+                        <option value="all">
+                            All Categories
+                        </option>
+
+                    </select>
+
+
+                    <select id="bookStatusFilter">
+
+                        <option value="all">
+                            All Status
+                        </option>
+
+                        <option value="available">
+                            Available
+                        </option>
+
+                        <option value="unavailable">
+                            Unavailable
+                        </option>
+
+                    </select>
+
+
+                    <select id="bookSort">
+
+                        <option value="title">
+                            Sort by Title
+                        </option>
+
+                        <option value="year">
+                            Sort by Year
+                        </option>
+
+                        <option value="rating">
+                            Sort by Rating
+                        </option>
+
+                        <option value="popularity">
+                            Sort by Popularity
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Author</th>
+                                <th>Category</th>
+                                <th>Total Copies</th>
+                                <th>Available</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="booksTableBody">
+                            <!-- Books inserted by JavaScript -->
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- ================= TRANSACTIONS ================= -->
+            <section id="transactions" class="content-section">
+
+                <div class="section-header">
+
+                    <div>
+                        <h2>Transactions</h2>
+                        <p>Monitor book issue and return activity</p>
+                    </div>
+
+                </div>
+
+
+                <div class="toolbar">
+
+                    <input
+                        type="text"
+                        id="transactionSearch"
+                        placeholder="Search transactions..."
+                    >
+
+
+                    <select id="transactionStatusFilter">
+
+                        <option value="all">
+                            All Transactions
+                        </option>
+
+                        <option value="issued">
+                            Issued
+                        </option>
+
+                        <option value="returned">
+                            Returned
+                        </option>
+
+                        <option value="overdue">
+                            Overdue
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>ID</th>
+                                <th>Student</th>
+                                <th>Book</th>
+                                <th>Issue Date</th>
+                                <th>Due Date</th>
+                                <th>Return Date</th>
+                                <th>Status</th>
+                                <th>Fine</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="transactionsTableBody">
+                            <!-- Transactions inserted by JavaScript -->
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+        </main>
+
+    </div>
+
+
+    <!-- ================= MODAL ================= -->
+
+    <div id="modalOverlay" class="modal-overlay">
+
+        <div class="modal">
+
+            <div class="modal-header">
+
+                <h2 id="modalTitle">
+                    Add Record
+                </h2>
+
+                <button id="closeModalBtn">
+                    ×
+                </button>
+
+            </div>
+
+            <div id="modalBody">
+                <!-- Forms inserted by JavaScript -->
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script src="../data/users.js"></script>
+    <script src="../data/books.js"></script>
+    <script src="../data/transactions.js"></script>
+
+    <script src="admin.js"></script>
+
+</body>
+</html>
