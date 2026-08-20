@@ -1,58 +1,102 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Admin Dashboard | LibBrigade</title>
+    <title>LibBrigade - Admin Dashboard</title>
 
-    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="../../admin/admin.css">
 </head>
 
 <body>
 
-    <!-- ================= HEADER ================= -->
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
     <header class="admin-header">
 
         <div class="logo">
+
             <h1>LibBrigade</h1>
+
             <span>Admin Panel</span>
+
         </div>
 
+
         <div class="admin-profile">
+
             <span>Welcome, Admin</span>
-            <button id="logoutBtn">Logout</button>
+
+            <button id="logoutBtn">
+                Logout
+            </button>
+
         </div>
 
     </header>
 
 
-    <!-- ================= LAYOUT ================= -->
+    <!-- =====================================================
+         MAIN LAYOUT
+    ====================================================== -->
+
     <div class="admin-layout">
 
-        <!-- ================= SIDEBAR ================= -->
+
+        <!-- =================================================
+             SIDEBAR
+        ================================================== -->
+
         <aside class="sidebar">
 
             <nav>
 
-                <button class="nav-item active" data-section="dashboard">
+                <button
+                    class="nav-item active"
+                    data-section="dashboard">
+
                     Dashboard
+
                 </button>
 
-                <button class="nav-item" data-section="students">
+
+                <button
+                    class="nav-item"
+                    data-section="students">
+
                     Students
+
                 </button>
 
-                <button class="nav-item" data-section="librarians">
+
+                <button
+                    class="nav-item"
+                    data-section="librarians">
+
                     Librarians
+
                 </button>
 
-                <button class="nav-item" data-section="books">
+
+                <button
+                    class="nav-item"
+                    data-section="books">
+
                     Books
+
                 </button>
 
-                <button class="nav-item" data-section="transactions">
+
+                <button
+                    class="nav-item"
+                    data-section="transactions">
+
                     Transactions
+
                 </button>
 
             </nav>
@@ -60,18 +104,31 @@
         </aside>
 
 
-        <!-- ================= MAIN CONTENT ================= -->
+        <!-- =================================================
+             MAIN CONTENT
+        ================================================== -->
+
         <main class="main-content">
 
 
-            <!-- ================= DASHBOARD ================= -->
-            <section id="dashboard" class="content-section active">
+            <!-- =================================================
+                 DASHBOARD
+            ================================================== -->
+
+            <section
+                id="dashboard"
+                class="content-section active">
 
                 <div class="section-header">
 
                     <div>
+
                         <h2>Dashboard</h2>
-                        <p>Overview of library activities</p>
+
+                        <p>
+                            Overview of your library management system.
+                        </p>
+
                     </div>
 
                 </div>
@@ -81,6 +138,7 @@
 
                 <div class="stats-grid">
 
+
                     <div class="stat-card">
 
                         <div class="stat-icon">
@@ -88,8 +146,13 @@
                         </div>
 
                         <div>
+
                             <p>Total Students</p>
-                            <h3 id="totalStudents">0</h3>
+
+                            <h3 id="totalStudents">
+                                0
+                            </h3>
+
                         </div>
 
                     </div>
@@ -102,8 +165,13 @@
                         </div>
 
                         <div>
+
                             <p>Total Books</p>
-                            <h3 id="totalBooks">0</h3>
+
+                            <h3 id="totalBooks">
+                                0
+                            </h3>
+
                         </div>
 
                     </div>
@@ -116,8 +184,13 @@
                         </div>
 
                         <div>
+
                             <p>Total Librarians</p>
-                            <h3 id="totalLibrarians">0</h3>
+
+                            <h3 id="totalLibrarians">
+                                0
+                            </h3>
+
                         </div>
 
                     </div>
@@ -130,8 +203,13 @@
                         </div>
 
                         <div>
+
                             <p>Available Copies</p>
-                            <h3 id="availableCopies">0</h3>
+
+                            <h3 id="availableCopies">
+                                0
+                            </h3>
+
                         </div>
 
                     </div>
@@ -144,8 +222,13 @@
                         </div>
 
                         <div>
+
                             <p>Issued Books</p>
-                            <h3 id="issuedBooks">0</h3>
+
+                            <h3 id="issuedBooks">
+                                0
+                            </h3>
+
                         </div>
 
                     </div>
@@ -158,8 +241,13 @@
                         </div>
 
                         <div>
+
                             <p>Overdue Books</p>
-                            <h3 id="overdueBooks">0</h3>
+
+                            <h3 id="overdueBooks">
+                                0
+                            </h3>
+
                         </div>
 
                     </div>
@@ -172,46 +260,69 @@
                         </div>
 
                         <div>
+
                             <p>Total Fines</p>
-                            <h3 id="totalFines">₹0</h3>
+
+                            <h3 id="totalFines">
+                                ₹0
+                            </h3>
+
                         </div>
 
                     </div>
+
 
                 </div>
 
 
-                <!-- QUICK INFORMATION -->
+                <!-- DASHBOARD PANELS -->
 
                 <div class="dashboard-grid">
+
+
+                    <!-- RECENT TRANSACTIONS -->
 
                     <div class="panel">
 
                         <div class="panel-header">
-                            <h3>Recent Transactions</h3>
 
-                            <button
-                                class="view-all-btn"
-                                data-section="transactions">
+                            <h3>
+                                Recent Transactions
+                            </h3>
+
+                            <button class="view-all-btn">
                                 View All
                             </button>
+
                         </div>
 
+
                         <div id="recentTransactions">
-                            <!-- Transactions will be inserted by JavaScript -->
+
+                            <div class="empty-state">
+                                No transactions found.
+                            </div>
+
                         </div>
 
                     </div>
 
 
+                    <!-- BOOK AVAILABILITY -->
+
                     <div class="panel">
 
                         <div class="panel-header">
-                            <h3>Book Availability</h3>
+
+                            <h3>
+                                Book Availability
+                            </h3>
+
                         </div>
 
+
                         <div id="bookAvailability">
-                            <!-- Book information will be inserted by JavaScript -->
+
                         </div>
 
                     </div>
@@ -221,31 +332,49 @@
             </section>
 
 
+            <!-- =================================================
+                 STUDENTS
+            ================================================== -->
 
-            <!-- ================= STUDENTS ================= -->
-            <section id="students" class="content-section">
+            <section
+                id="students"
+                class="content-section">
+
 
                 <div class="section-header">
 
                     <div>
+
                         <h2>Student Management</h2>
-                        <p>Manage registered students</p>
+
+                        <p>
+                            Manage registered students.
+                        </p>
+
                     </div>
 
-                    <button id="addStudentBtn" class="primary-btn">
+
+                    <button
+                        id="addStudentBtn"
+                        class="primary-btn">
+
                         + Add Student
+
                     </button>
 
                 </div>
 
 
+                <!-- STUDENT TOOLBAR -->
+
                 <div class="toolbar">
+
 
                     <input
                         type="text"
                         id="studentSearch"
-                        placeholder="Search students..."
-                    >
+                        placeholder="Search by name, email, ID or department...">
+
 
                     <select id="studentStatusFilter">
 
@@ -263,24 +392,27 @@
 
                     </select>
 
+
                     <select id="studentSort">
 
                         <option value="name">
                             Sort by Name
                         </option>
 
-                        <option value="joinedDate">
-                            Sort by Joined Date
-                        </option>
-
                         <option value="semester">
                             Sort by Semester
+                        </option>
+
+                        <option value="joinedDate">
+                            Sort by Joined Date
                         </option>
 
                     </select>
 
                 </div>
 
+
+                <!-- STUDENT TABLE -->
 
                 <div class="table-container">
 
@@ -290,20 +422,41 @@
 
                             <tr>
 
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Department</th>
-                                <th>Semester</th>
-                                <th>Status</th>
-                                <th>Actions</th>
+                                <th>
+                                    Student ID
+                                </th>
+
+                                <th>
+                                    Name
+                                </th>
+
+                                <th>
+                                    Email
+                                </th>
+
+                                <th>
+                                    Department
+                                </th>
+
+                                <th>
+                                    Semester
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+                                <th>
+                                    Actions
+                                </th>
 
                             </tr>
 
                         </thead>
 
+
                         <tbody id="studentsTableBody">
-                            <!-- Students inserted by JavaScript -->
+
                         </tbody>
 
                     </table>
@@ -313,31 +466,49 @@
             </section>
 
 
+            <!-- =================================================
+                 LIBRARIANS
+            ================================================== -->
 
-            <!-- ================= LIBRARIANS ================= -->
-            <section id="librarians" class="content-section">
+            <section
+                id="librarians"
+                class="content-section">
+
 
                 <div class="section-header">
 
                     <div>
+
                         <h2>Librarian Management</h2>
-                        <p>Manage library staff</p>
+
+                        <p>
+                            Manage library staff.
+                        </p>
+
                     </div>
 
-                    <button id="addLibrarianBtn" class="primary-btn">
+
+                    <button
+                        id="addLibrarianBtn"
+                        class="primary-btn">
+
                         + Add Librarian
+
                     </button>
 
                 </div>
 
 
+                <!-- LIBRARIAN TOOLBAR -->
+
                 <div class="toolbar">
+
 
                     <input
                         type="text"
                         id="librarianSearch"
-                        placeholder="Search librarians..."
-                    >
+                        placeholder="Search by name, email, employee ID or department...">
+
 
                     <select id="librarianStatusFilter">
 
@@ -358,6 +529,8 @@
                 </div>
 
 
+                <!-- LIBRARIAN TABLE -->
+
                 <div class="table-container">
 
                     <table>
@@ -366,19 +539,37 @@
 
                             <tr>
 
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Department</th>
-                                <th>Status</th>
-                                <th>Actions</th>
+                                <th>
+                                    Employee ID
+                                </th>
+
+                                <th>
+                                    Name
+                                </th>
+
+                                <th>
+                                    Email
+                                </th>
+
+                                <th>
+                                    Department
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+                                <th>
+                                    Actions
+                                </th>
 
                             </tr>
 
                         </thead>
 
+
                         <tbody id="librariansTableBody">
-                            <!-- Librarians inserted by JavaScript -->
+
                         </tbody>
 
                     </table>
@@ -388,31 +579,48 @@
             </section>
 
 
+            <!-- =================================================
+                 BOOKS
+            ================================================== -->
 
-            <!-- ================= BOOKS ================= -->
-            <section id="books" class="content-section">
+            <section
+                id="books"
+                class="content-section">
+
 
                 <div class="section-header">
 
                     <div>
+
                         <h2>Book Management</h2>
-                        <p>Manage library books and inventory</p>
+
+                        <p>
+                            Manage library books and inventory.
+                        </p>
+
                     </div>
 
-                    <button id="addBookBtn" class="primary-btn">
+
+                    <button
+                        id="addBookBtn"
+                        class="primary-btn">
+
                         + Add Book
+
                     </button>
 
                 </div>
 
 
+                <!-- BOOK TOOLBAR -->
+
                 <div class="toolbar">
+
 
                     <input
                         type="text"
                         id="bookSearch"
-                        placeholder="Search by title, author or ISBN..."
-                    >
+                        placeholder="Search by title, author or ISBN...">
 
 
                     <select id="bookCategoryFilter">
@@ -464,6 +672,8 @@
                 </div>
 
 
+                <!-- BOOK TABLE -->
+
                 <div class="table-container">
 
                     <table>
@@ -472,21 +682,45 @@
 
                             <tr>
 
-                                <th>ID</th>
-                                <th>Title</th>
-                                <th>Author</th>
-                                <th>Category</th>
-                                <th>Total Copies</th>
-                                <th>Available</th>
-                                <th>Status</th>
-                                <th>Actions</th>
+                                <th>
+                                    ID
+                                </th>
+
+                                <th>
+                                    Title
+                                </th>
+
+                                <th>
+                                    Author
+                                </th>
+
+                                <th>
+                                    Category
+                                </th>
+
+                                <th>
+                                    Total
+                                </th>
+
+                                <th>
+                                    Available
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+                                <th>
+                                    Actions
+                                </th>
 
                             </tr>
 
                         </thead>
 
+
                         <tbody id="booksTableBody">
-                            <!-- Books inserted by JavaScript -->
+
                         </tbody>
 
                     </table>
@@ -496,33 +730,45 @@
             </section>
 
 
+            <!-- =================================================
+                 TRANSACTIONS
+            ================================================== -->
 
-            <!-- ================= TRANSACTIONS ================= -->
-            <section id="transactions" class="content-section">
+            <section
+                id="transactions"
+                class="content-section">
+
 
                 <div class="section-header">
 
                     <div>
-                        <h2>Transactions</h2>
-                        <p>Monitor book issue and return activity</p>
+
+                        <h2>Transaction Management</h2>
+
+                        <p>
+                            Monitor book issue and return activity.
+                        </p>
+
                     </div>
 
                 </div>
 
 
+                <!-- TRANSACTION TOOLBAR -->
+
                 <div class="toolbar">
+
 
                     <input
                         type="text"
                         id="transactionSearch"
-                        placeholder="Search transactions..."
-                    >
+                        placeholder="Search by transaction ID, student or book...">
 
 
                     <select id="transactionStatusFilter">
 
                         <option value="all">
-                            All Transactions
+                            All Status
                         </option>
 
                         <option value="issued">
@@ -542,6 +788,8 @@
                 </div>
 
 
+                <!-- TRANSACTION TABLE -->
+
                 <div class="table-container">
 
                     <table>
@@ -550,21 +798,45 @@
 
                             <tr>
 
-                                <th>ID</th>
-                                <th>Student</th>
-                                <th>Book</th>
-                                <th>Issue Date</th>
-                                <th>Due Date</th>
-                                <th>Return Date</th>
-                                <th>Status</th>
-                                <th>Fine</th>
+                                <th>
+                                    Transaction ID
+                                </th>
+
+                                <th>
+                                    Student
+                                </th>
+
+                                <th>
+                                    Book
+                                </th>
+
+                                <th>
+                                    Issue Date
+                                </th>
+
+                                <th>
+                                    Due Date
+                                </th>
+
+                                <th>
+                                    Return Date
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+                                <th>
+                                    Fine
+                                </th>
 
                             </tr>
 
                         </thead>
 
+
                         <tbody id="transactionsTableBody">
-                            <!-- Transactions inserted by JavaScript -->
+
                         </tbody>
 
                     </table>
@@ -579,11 +851,17 @@
     </div>
 
 
-    <!-- ================= MODAL ================= -->
+    <!-- =====================================================
+         MODAL
+    ====================================================== -->
 
-    <div id="modalOverlay" class="modal-overlay">
+    <div
+        id="modalOverlay"
+        class="modal-overlay">
+
 
         <div class="modal">
+
 
             <div class="modal-header">
 
@@ -591,26 +869,42 @@
                     Add Record
                 </h2>
 
+
                 <button id="closeModalBtn">
-                    ×
+                    &times;
                 </button>
 
             </div>
 
+
             <div id="modalBody">
-                <!-- Forms inserted by JavaScript -->
+
             </div>
+
 
         </div>
 
     </div>
 
 
-    <script src="../data/users.js"></script>
-    <script src="../data/books.js"></script>
-    <script src="../data/transactions.js"></script>
+    <!-- =====================================================
+         JAVASCRIPT
+    ====================================================== -->
 
-    <script src="admin.js"></script>
+    <!-- IMPORTANT:
+         data.js must come BEFORE admin.js
+    -->
 
+    
+    <script src="../../data/activity.js"></script>
+<script src="../../data/books.js"></script>
+<script src="../../data/categories.js"></script>
+<script src="../../data/notifications.js"></script>
+<script src="../../data/transactions.js"></script>
+<script src="../../data/users.js"></script>
+<script src="../../data/wishlist.js"></script>
+
+<script src="../../js/admin/dashboard.js"></script>
 </body>
+
 </html>
