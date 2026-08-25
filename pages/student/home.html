@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>LibBrigade - Student Dashboard</title>
+
+    <link rel="stylesheet" href="../../css/home.css" />
+  </head>
+
+  <body>
+    <div class="app">
+      <!-- ================= SIDEBAR ================= -->
+
+      <aside class="sidebar">
+        <div class="brand">
+          <img src="../../assets/images/logo.png" alt="LibBrigade" />
+
+          <div>
+            <h2>LibBrigade</h2>
+            <p>University Library Portal</p>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <a href="#dashboard" class="nav-link active">
+            <span>⌂</span>
+            <span>Dashboard</span>
+          </a>
+
+          <a href="#browse" class="nav-link">
+            <span>▣</span>
+            <span>Browse Books</span>
+          </a>
+
+          <a href="#my-books" class="nav-link">
+            <span>▤</span>
+            <span>My Books</span>
+          </a>
+
+          <a href="#wishlist" class="nav-link">
+            <span>♡</span>
+            <span>Wishlist</span>
+          </a>
+
+          <a href="#alerts" class="nav-link">
+            <span>♧</span>
+            <span>Availability Alerts</span>
+          </a>
+
+          <a href="#history" class="nav-link">
+            <span>↶</span>
+            <span>Borrowing History</span>
+          </a>
+
+          <a href="#profile" class="nav-link">
+            <span>♙</span>
+            <span>Profile</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-user">
+          <div class="sidebar-avatar" id="sidebarProfileAvatar">A</div>
+          <div>
+            <strong id="sidebarStudentName">Aarav Sharma</strong>
+            <small>Student account</small>
+          </div>
+        </div>
+
+        <div class="sidebar-bottom">
+          <a href="#support" class="nav-link">
+            <span>?</span>
+            <span>Help & Support</span>
+          </a>
+
+          <button id="logoutBtn" class="logout-btn">
+            <span>↪</span>
+            <span>Logout</span>
+          </button>
+        </div>
+
+        <div class="quick-info">
+          <p class="quick-title">QUICK INFO</p>
+
+          <div class="library-status">
+            <div class="status-icon">◷</div>
+
+            <div>
+              <strong>Library is Open</strong>
+              <small>Closes at 8:00 PM</small>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ================= MAIN CONTENT ================= -->
+
+      <main class="main-content">
+        <!-- TOP BAR -->
+
+        <header class="topbar">
+          <div class="global-search">
+            <span>⌕</span>
+
+            <input
+              type="text"
+              id="globalSearch"
+              placeholder="Search books, authors, ISBN or categories..."
+            />
+
+            <button
+              type="button"
+              id="globalSearchButton"
+              class="global-search-button"
+            >
+              Search
+            </button>
+          </div>
+
+          <div class="topbar-right">
+            <button class="notification-btn" id="notificationBtn">
+              🔔
+              <span id="notificationCount">0</span>
+            </button>
+
+            <div class="student-profile-mini">
+              <div class="avatar" id="topProfileAvatar">A</div>
+
+              <div>
+                <strong id="topStudentName">Aarav Sharma</strong>
+                <small id="topStudentInfo"> STU001 • CSE • Sem 5 </small>
+              </div>
+
+              <span>⌄</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- ================================================= -->
+        <!-- DASHBOARD -->
+        <!-- ================================================= -->
+
+        <section id="dashboard" class="page-section dashboard-section">
+          <div class="section-heading">
+            <div>
+              <h1>Hello <span id="studentFirstName">Aarav</span>! 👋</h1>
+
+              <p>Here's your library overview.</p>
+            </div>
+          </div>
+
+          <!-- STAT CARDS -->
+
+          <div class="stats-grid">
+            <button class="stat-card blue" data-target="my-books">
+              <div class="stat-icon">📚</div>
+
+              <div>
+                <span>Books Issued</span>
+                <strong id="issuedCount">0</strong>
+              </div>
+
+              <small>View All →</small>
+            </button>
+
+            <button class="stat-card orange" data-target="my-books">
+              <div class="stat-icon">◷</div>
+
+              <div>
+                <span>Due Soon</span>
+                <strong id="dueSoonCount">0</strong>
+              </div>
+
+              <small>View All →</small>
+            </button>
+
+            <button class="stat-card red" data-target="my-books">
+              <div class="stat-icon">!</div>
+
+              <div>
+                <span>Overdue</span>
+                <strong id="overdueCount">0</strong>
+              </div>
+
+              <small>View All →</small>
+            </button>
+
+            <button class="stat-card green" data-target="my-books">
+              <div class="stat-icon">₹</div>
+
+              <div>
+                <span>Total Fine</span>
+                <strong id="fineAmount">₹0</strong>
+              </div>
+
+              <small>View Details →</small>
+            </button>
+          </div>
+
+          <!-- CURRENT BOOKS + CHATBOT -->
+
+          <div class="dashboard-two-column">
+            <div class="content-card">
+              <div class="card-header">
+                <h2>My Current Books</h2>
+
+                <button data-target="my-books" class="view-link">
+                  View All →
+                </button>
+              </div>
+
+              <div id="dashboardCurrentBooks"></div>
+
+              <div class="info-note">
+                ⓘ You can renew eligible books before their due date.
+              </div>
+            </div>
+
+            <!-- CHATBOT -->
+
+            <div class="content-card chatbot-card">
+              <div class="card-header">
+                <h2>🤖 LibBot Assistant</h2>
+
+                <span class="online"> ● Online </span>
+              </div>
+
+              <div id="chatMessages" class="chat-messages">
+                <div class="bot-message">
+                  Hi <span id="botStudentName">Aarav</span>! 👋 <br /><br />
+                  I'm LibBot, your library assistant. How can I help you today?
+                </div>
+              </div>
+
+              <div class="chat-suggestions">
+                <button data-question="Find a book">⌕ Find a book</button>
+
+                <button data-question="Check my due books">
+                  ◷ Check my due books
+                </button>
+
+                <button data-question="Library timings">
+                  ◷ Library timings
+                </button>
+
+                <button data-question="How to borrow a book?">
+                  ▣ How to borrow a book?
+                </button>
+              </div>
+
+              <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Ask LibBot..." />
+
+                <button id="sendChat">➤</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RECOMMENDATIONS -->
+
+          <div class="content-card recommendations-card">
+            <div class="card-header">
+              <h2>Recommended For You</h2>
+              <!-- <button data-target="browse" class="view-link">View All →</button> -->
+            </div>
+
+            <div id="recommendedBooks" class="book-grid"></div>
+          </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- BROWSE BOOKS -->
+        <!-- ================================================= -->
+
+        <section id="browse" class="page-section">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">LIBRARY CATALOG</span>
+              <h1>Browse Books</h1>
+
+              <p>Search and explore books available in the library.</p>
+            </div>
+          </div>
+
+          <div class="catalog-toolbar">
+            <div class="catalog-search">
+              <span>⌕</span>
+
+              <input
+                type="text"
+                id="bookSearch"
+                placeholder="Search by title, author, ISBN or category..."
+              />
+            </div>
+
+            <select id="categoryFilter">
+              <option value="">All Categories</option>
+            </select>
+
+            <select id="availabilityFilter">
+              <option value="">All Availability</option>
+              <option value="available">Available</option>
+              <option value="unavailable">Unavailable</option>
+            </select>
+
+            <select id="sortBooks">
+              <option value="popular">Most Popular</option>
+              <option value="rating">Highest Rated</option>
+              <option value="title">Title A-Z</option>
+              <option value="availability">Availability</option>
+            </select>
+          </div>
+
+          <div class="catalog-result-info">
+            <span id="bookResultCount">0 books</span>
+          </div>
+
+          <div id="browseBooksGrid" class="catalog-grid"></div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- MY BOOKS -->
+        <!-- ================================================= -->
+
+        <section id="my-books" class="page-section">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">YOUR LIBRARY</span>
+              <h1>My Books</h1>
+
+              <p>Manage your currently issued books and due dates.</p>
+            </div>
+          </div>
+
+          <div class="my-books-summary">
+            <div>
+              <span>Issued</span>
+              <strong id="myIssuedSummary">0</strong>
+            </div>
+
+            <div>
+              <span>Due Soon</span>
+              <strong id="myDueSummary">0</strong>
+            </div>
+
+            <div>
+              <span>Overdue</span>
+              <strong id="myOverdueSummary">0</strong>
+            </div>
+
+            <div>
+              <span>Total Fine</span>
+              <strong id="myFineSummary">₹0</strong>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <div class="card-header">
+              <h2>Currently Issued</h2>
+            </div>
+
+            <div id="myBooksTable" class="table-container"></div>
+          </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- WISHLIST -->
+        <!-- ================================================= -->
+
+        <section id="wishlist" class="page-section">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">SAVED BOOKS</span>
+              <h1>My Wishlist</h1>
+
+              <p>Books you want to read later.</p>
+            </div>
+          </div>
+
+          <div id="wishlistGrid" class="catalog-grid"></div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- AVAILABILITY ALERTS -->
+        <!-- ================================================= -->
+
+        <section id="alerts" class="page-section">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">BOOK AVAILABILITY</span>
+              <h1>Availability Alerts</h1>
+
+              <p>Track books that are currently unavailable.</p>
+            </div>
+          </div>
+
+          <div id="availabilityAlerts" class="alerts-list"></div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- BORROWING HISTORY -->
+        <!-- ================================================= -->
+
+        <section id="history" class="page-section">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">ACTIVITY</span>
+              <h1>Borrowing History</h1>
+
+              <p>View your previous library activity.</p>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <div id="historyList"></div>
+          </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- PROFILE -->
+        <!-- ================================================= -->
+
+        <section id="profile" class="page-section">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">ACCOUNT</span>
+              <h1>My Profile</h1>
+
+              <p>Your university library account information.</p>
+            </div>
+          </div>
+
+          <div class="profile-layout">
+            <div class="profile-card">
+              <div class="large-avatar" id="profileAvatar">A</div>
+
+              <h2 id="profileName">Aarav Sharma</h2>
+
+              <span class="active-badge"> ● Active Student </span>
+            </div>
+
+            <div class="content-card">
+              <div class="profile-details">
+                <div>
+                  <span>Student ID</span>
+                  <strong id="profileStudentId"></strong>
+                </div>
+
+                <div>
+                  <span>Email</span>
+                  <strong id="profileEmail"></strong>
+                </div>
+
+                <div>
+                  <span>Department</span>
+                  <strong id="profileDepartment"></strong>
+                </div>
+
+                <div>
+                  <span>Semester</span>
+                  <strong id="profileSemester"></strong>
+                </div>
+
+                <div>
+                  <span>Phone</span>
+                  <strong id="profilePhone"></strong>
+                </div>
+
+                <div>
+                  <span>Member Since</span>
+                  <strong id="profileJoined"></strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- SUPPORT -->
+        <!-- ================================================= -->
+
+        <section id="support" class="page-section">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">ASSISTANCE</span>
+              <h1>Help & Support</h1>
+
+              <p>Need help using the library portal?</p>
+            </div>
+          </div>
+
+          <div class="support-grid">
+            <div class="support-card">
+              <div class="support-icon">🤖</div>
+
+              <h3>Ask LibBot</h3>
+
+              <p>
+                Get quick answers about books, borrowing, availability and
+                library timings.
+              </p>
+
+              <button data-target="dashboard">Open Assistant →</button>
+            </div>
+
+            <div class="support-card">
+              <div class="support-icon">◷</div>
+
+              <h3>Library Timings</h3>
+
+              <p>
+                Monday - Saturday<br />
+                8:00 AM - 8:00 PM
+              </p>
+            </div>
+
+            <div class="support-card">
+              <div class="support-icon">☎</div>
+
+              <h3>Contact Library</h3>
+
+              <p>
+                Contact the university library administration for further
+                assistance.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- FOOTER -->
+
+        <footer class="footer">
+          <strong>LibBrigade</strong>
+
+          <span> University Library Management System </span>
+
+          <span> © 2026 LibBrigade </span>
+        </footer>
+      </main>
+    </div>
+
+    <div id="bookDetailsModal" class="book-details-modal" hidden>
+      <section
+        class="book-details-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bookDetailsTitle"
+      >
+        <div class="book-details-header">
+          <div>
+            <span>LIBRARY CATALOGUE</span>
+            <h2 id="bookDetailsTitle">Book details</h2>
+          </div>
+          <button type="button" id="closeBookDetails" class="back-button">
+            Back
+          </button>
+        </div>
+        <div id="bookDetailsContent" class="book-details-content"></div>
+      </section>
+    </div>
+
+    <div id="notificationsModal" class="book-details-modal" hidden>
+      <section
+        class="book-details-card notifications-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="notificationsTitle"
+      >
+        <div class="book-details-header">
+          <div>
+            <span>YOUR ACCOUNT</span>
+            <h2 id="notificationsTitle">Notifications</h2>
+          </div>
+          <button type="button" id="closeNotifications" class="back-button">
+            Back
+          </button>
+        </div>
+        <div id="notificationsContent" class="notifications-content"></div>
+      </section>
+    </div>
+
+    <!-- ================= DATA ================= -->
+
+    <script src="../../data/books.js"></script>
+    <script src="../../data/categories.js"></script>
+    <script src="../../data/transactions.js"></script>
+    <script src="../../data/users.js"></script>
+    <script src="../../data/wishlist.js"></script>
+    <script src="../../data/notifications.js"></script>
+    <script src="../../data/activity.js"></script>
+
+    <!-- ================= DASHBOARD JS ================= -->
+
+    <script src="../../js/student/home.js"></script>
+  </body>
+</html>
