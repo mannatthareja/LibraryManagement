@@ -17,7 +17,7 @@ const books = [
     rating: 4.8,
     popularity: 95,
     status: "available",
-    cover: "assets/images/books/clean-code.jpg",
+    cover: "../assets/images/books/cleancode.jpg",
   },
 
   {
@@ -33,11 +33,11 @@ const books = [
     rack: "Rack B",
     floor: 1,
     totalCopies: 4,
-    availableCopies: 1,
+    availableCopies: 2,
     rating: 4.5,
     popularity: 89,
     status: "available",
-    cover: "assets/images/books/javascript-good-parts.jpg",
+    cover: "../assets/images/books/javascript-good-parts.jpg",
   },
 
   {
@@ -57,7 +57,7 @@ const books = [
     rating: 4.7,
     popularity: 92,
     status: "available",
-    cover: "assets/images/books/eloquent-js.jpg",
+    cover: "../assets/images/books/eloquent-js.jpg",
   },
 
   {
@@ -73,11 +73,11 @@ const books = [
     rack: "Rack A",
     floor: 1,
     totalCopies: 6,
-    availableCopies: 5,
+    availableCopies: 6,
     rating: 4.8,
     popularity: 94,
     status: "available",
-    cover: "assets/images/books/python-crash-course.jpg",
+    cover: "../assets/images/books/python-crash-course.jpg",
   },
 
   {
@@ -97,7 +97,7 @@ const books = [
     rating: 4.9,
     popularity: 98,
     status: "available",
-    cover: "assets/images/books/ai-modern-approach.jpg",
+    cover: "../assets/images/books/ai-modern-approach.jpg",
   },
 
   {
@@ -114,11 +114,11 @@ const books = [
     rack: "Rack C",
     floor: 2,
     totalCopies: 4,
-    availableCopies: 0,
+    availableCopies: 3,
     rating: 4.8,
     popularity: 97,
-    status: "unavailable",
-    cover: "assets/images/books/deep-learning.jpg",
+    status: "available",
+    cover: "../assets/images/books/deep-learning.jpg",
   },
 
   {
@@ -139,7 +139,7 @@ const books = [
     rating: 4.6,
     popularity: 86,
     status: "available",
-    cover: "assets/images/books/computer-networks.jpg",
+    cover: "../assets/images/books/computer-networks.jpg",
   },
 
   {
@@ -159,7 +159,7 @@ const books = [
     rating: 4.7,
     popularity: 88,
     status: "available",
-    cover: "assets/images/books/database.jpg",
+    cover: "../assets/images/books/database.jpg",
   },
 
   {
@@ -179,7 +179,7 @@ const books = [
     rating: 4.6,
     popularity: 84,
     status: "available",
-    cover: "assets/images/books/os.jpg",
+    cover: "../assets/images/books/os.jpg",
   },
 
   {
@@ -195,11 +195,11 @@ const books = [
     rack: "Rack A",
     floor: 1,
     totalCopies: 6,
-    availableCopies: 4,
+    availableCopies: 6,
     rating: 4.7,
     popularity: 91,
     status: "available",
-    cover: "assets/images/books/dsa.jpg",
+    cover: "../assets/images/books/dsa.jpg",
   },
 
   {
@@ -219,7 +219,7 @@ const books = [
     rating: 4.9,
     popularity: 99,
     status: "available",
-    cover: "assets/images/books/hands-on-ml.jpg",
+    cover: "../assets/images/books/hands-on-ml.jpg",
   },
 
   {
@@ -240,6 +240,6 @@ const books = [
     rating: 4.9,
     popularity: 96,
     status: "available",
-    cover: "assets/images/books/clrs.jpg",
+    cover: "../assets/images/books/clrs.jpg",
   },
 ];
