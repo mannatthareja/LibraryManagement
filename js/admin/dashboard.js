@@ -1,69 +1,31 @@
-/* =========================================================
-   LIBBRIGADE - ADMIN MODULE
-   Vanilla JavaScript
-========================================================= */
-
-
-/* =========================================================
-   1. DATA MANAGEMENT
-========================================================= */
-
-// Load data from Local Storage if available.
-// Otherwise use the original data files.
-
 let adminUsers = loadData("libbrigade_users", users);
-
 let adminBooks = loadData("libbrigade_books", books);
-
 let adminTransactions = loadData(
     "libbrigade_transactions",
     transactions
 );
-
-
-/* =========================================================
-   2. LOCAL STORAGE FUNCTIONS
-========================================================= */
-
 function loadData(key, defaultData) {
-
     const savedData = localStorage.getItem(key);
-
     if (savedData) {
-
         try {
-
             return JSON.parse(savedData);
-
         } catch (error) {
-
             console.error(
                 `Error loading ${key}:`,
                 error
             );
-
             return [...defaultData];
-
         }
-
     }
-
     return [...defaultData];
 }
-
-
 function saveUsers() {
-
     localStorage.setItem(
         "libbrigade_users",
         JSON.stringify(adminUsers)
     );
-
 }
-
-
 function saveBooks() {
-
     localStorage.setItem(
         "libbrigade_books",
         JSON.stringify(adminBooks)
@@ -80,12 +42,6 @@ function saveTransactions() {
     );
 
 }
-
-
-/* =========================================================
-   3. DOM ELEMENTS
-========================================================= */
-
 const navItems =
     document.querySelectorAll(".nav-item");
 
@@ -196,12 +152,6 @@ function showSection(sectionId) {
     }
 
 }
-
-
-/* =========================================================
-   5. DASHBOARD
-========================================================= */
-
 function renderDashboard() {
 
     const students =
@@ -308,12 +258,6 @@ function renderDashboard() {
     renderBookAvailability();
 
 }
-
-
-/* =========================================================
-   6. RECENT TRANSACTIONS
-========================================================= */
-
 function renderRecentTransactions() {
 
     const container =
@@ -408,12 +352,6 @@ function renderRecentTransactions() {
         ).join("");
 
 }
-
-
-/* =========================================================
-   7. BOOK AVAILABILITY
-========================================================= */
-
 function renderBookAvailability() {
 
     const container =
@@ -473,11 +411,6 @@ function renderBookAvailability() {
 
 }
 
-
-/* =========================================================
-   8. STUDENT MANAGEMENT
-========================================================= */
-
 function renderStudents() {
 
     const tbody =
@@ -515,9 +448,6 @@ function renderStudents() {
             }
         );
 
-
-    /* ================= SEARCH ================= */
-
     studentList =
         studentList.filter(
             function (student) {
@@ -536,10 +466,6 @@ function renderStudents() {
 
             }
         );
-
-
-    /* ================= STATUS FILTER ================= */
-
     if (status !== "all") {
 
         studentList =
@@ -552,9 +478,6 @@ function renderStudents() {
             );
 
     }
-
-
-    /* ================= SORT ================= */
 
     if (sort === "semester") {
 
@@ -596,9 +519,6 @@ function renderStudents() {
 
     }
 
-
-    /* ================= EMPTY ================= */
-
     if (studentList.length === 0) {
 
         tbody.innerHTML = `
@@ -621,115 +541,95 @@ function renderStudents() {
 
     }
 
+tbody.innerHTML =
+    studentList.map(
+        function (student) {
 
-    /* ================= TABLE ================= */
+            return `
 
-    tbody.innerHTML =
-        studentList.map(
-            function (student) {
+                <tr>
 
-                return `
+                    <td>
+                        ${escapeHTML(
+                            student.studentId
+                        )}
+                    </td>
 
-                    <tr>
-
-                        <td>
+                    <td>
+                        <strong>
                             ${escapeHTML(
-                                student.studentId
+                                student.name
                             )}
-                        </td>
+                        </strong>
+                    </td>
 
-                        <td>
-                            <strong>
-                                ${escapeHTML(
-                                    student.name
-                                )}
-                            </strong>
-                        </td>
+                    <td>
+                        ${escapeHTML(
+                            student.email
+                        )}
+                    </td>
 
-                        <td>
-                            ${escapeHTML(
-                                student.email
+                    <td>
+                        ${escapeHTML(
+                            student.department
+                        )}
+                    </td>
+
+                    <td>
+                        ${student.semester}
+                    </td>
+
+                    <td>
+
+                        <span class="
+                            status-badge
+                            status-${student.status}
+                        ">
+
+                            ${capitalize(
+                                student.status
                             )}
-                        </td>
 
-                        <td>
-                            ${escapeHTML(
-                                student.department
-                            )}
-                        </td>
+                        </span>
 
-                        <td>
-                            ${student.semester}
-                        </td>
+                    </td>
 
-                        <td>
+                    <td>
 
-                            <span class="
-                                status-badge
-                                status-${student.status}
-                            ">
+                        <div class="action-buttons">
 
-                                ${capitalize(
-                                    student.status
-                                )}
+                            <button
+                                type="button"
+                                class="action-btn edit-btn"
+                                data-action="edit-student"
+                                data-id="${student.id}">
 
-                            </span>
+                                Edit
 
-                        </td>
+                            </button>
 
-                        <td>
+                            <button
+                                type="button"
+                                class="action-btn delete-btn"
+                                data-action="delete-user"
+                                data-id="${student.id}">
 
-                            <div class="action-buttons">
+                                Delete
 
-                                <button
-                                    type="button"
-                                    class="action-btn edit-btn"
-                                    data-action="edit-student"
-                                    data-id="${student.id}">
+                            </button>
 
-                                    Edit
+                        </div>
 
-                                </button>
+                    </td>
 
+                </tr>
 
-                                <button
-                                    type="button"
-                                    class="action-btn toggle-btn"
-                                    data-action="toggle-user"
-                                    data-id="${student.id}">
+            `;
 
-                                    Toggle
-
-                                </button>
-
-
-                                <button
-                                    type="button"
-                                    class="action-btn delete-btn"
-                                    data-action="delete-user"
-                                    data-id="${student.id}">
-
-                                    Delete
-
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-                `;
-
-            }
-        ).join("");
+        }
+    ).join("");
 
 }
-
-
-/* =========================================================
-   9. LIBRARIAN MANAGEMENT
-========================================================= */
 
 function renderLibrarians() {
 
@@ -762,9 +662,6 @@ function renderLibrarians() {
             }
         );
 
-
-    /* ================= SEARCH ================= */
-
     librarianList =
         librarianList.filter(
             function (librarian) {
@@ -784,9 +681,6 @@ function renderLibrarians() {
             }
         );
 
-
-    /* ================= FILTER ================= */
-
     if (status !== "all") {
 
         librarianList =
@@ -799,9 +693,6 @@ function renderLibrarians() {
             );
 
     }
-
-
-    /* ================= EMPTY ================= */
 
     if (librarianList.length === 0) {
 
@@ -824,9 +715,6 @@ function renderLibrarians() {
         return;
 
     }
-
-
-    /* ================= TABLE ================= */
 
     tbody.innerHTML =
         librarianList.map(
@@ -890,19 +778,6 @@ function renderLibrarians() {
                                     Edit
 
                                 </button>
-
-
-                                <button
-                                    type="button"
-                                    class="action-btn toggle-btn"
-                                    data-action="toggle-user"
-                                    data-id="${librarian.id}">
-
-                                    Toggle
-
-                                </button>
-
-
                                 <button
                                     type="button"
                                     class="action-btn delete-btn"
@@ -925,11 +800,6 @@ function renderLibrarians() {
         ).join("");
 
 }
-
-
-/* =========================================================
-   10. BOOK MANAGEMENT
-========================================================= */
 
 function renderBooks() {
 
@@ -968,9 +838,6 @@ function renderBooks() {
     let bookList =
         [...adminBooks];
 
-
-    /* ================= SEARCH ================= */
-
     bookList =
         bookList.filter(
             function (book) {
@@ -989,9 +856,6 @@ function renderBooks() {
             }
         );
 
-
-    /* ================= CATEGORY ================= */
-
     if (category !== "all") {
 
         bookList =
@@ -1005,9 +869,6 @@ function renderBooks() {
 
     }
 
-
-    /* ================= STATUS ================= */
-
     if (status !== "all") {
 
         bookList =
@@ -1020,9 +881,6 @@ function renderBooks() {
             );
 
     }
-
-
-    /* ================= SORT ================= */
 
     if (sort === "year") {
 
@@ -1077,9 +935,6 @@ function renderBooks() {
 
     }
 
-
-    /* ================= EMPTY ================= */
-
     if (bookList.length === 0) {
 
         tbody.innerHTML = `
@@ -1101,9 +956,6 @@ function renderBooks() {
         return;
 
     }
-
-
-    /* ================= TABLE ================= */
 
     tbody.innerHTML =
         bookList.map(
@@ -1198,14 +1050,6 @@ function renderBooks() {
 
 }
 
-
-/* =========================================================
-   11. BOOK CATEGORIES
-========================================================= */
-/* =========================================================
-   11. BOOK CATEGORIES
-========================================================= */
-
 function populateBookCategories() {
 
     const select =
@@ -1215,14 +1059,11 @@ function populateBookCategories() {
         return;
     }
 
-    // Remember currently selected category
     const currentValue = select.value;
 
-    // Reset dropdown
     select.innerHTML =
         `<option value="all">All Categories</option>`;
 
-    // Get unique categories
     const categories = [
         ...new Set(
             adminBooks.map(function (book) {
@@ -1230,11 +1071,8 @@ function populateBookCategories() {
             })
         )
     ];
-
-    // Sort alphabetically
     categories.sort();
 
-    // Add categories
     categories.forEach(function (category) {
 
         const option =
@@ -1256,10 +1094,6 @@ function populateBookCategories() {
     }
 
 }
-
-/* =========================================================
-   12. TRANSACTION MANAGEMENT
-========================================================= */
 
 function renderTransactions() {
 
@@ -1285,9 +1119,6 @@ function renderTransactions() {
 
     let transactionList =
         [...adminTransactions];
-
-
-    /* ================= SEARCH ================= */
 
     transactionList =
         transactionList.filter(
@@ -1331,9 +1162,6 @@ function renderTransactions() {
             }
         );
 
-
-    /* ================= STATUS FILTER ================= */
-
     if (status !== "all") {
 
         transactionList =
@@ -1347,9 +1175,6 @@ function renderTransactions() {
             );
 
     }
-
-
-    /* ================= EMPTY ================= */
 
     if (transactionList.length === 0) {
 
@@ -1372,10 +1197,6 @@ function renderTransactions() {
         return;
 
     }
-
-
-    /* ================= TABLE ================= */
-
     tbody.innerHTML =
         transactionList.map(
             function (transaction) {
@@ -1469,11 +1290,6 @@ function renderTransactions() {
         ).join("");
 
 }
-
-
-/* =========================================================
-   13. STUDENT FORM
-========================================================= */
 
 function openStudentForm(student = null) {
 
@@ -1703,11 +1519,6 @@ function openStudentForm(student = null) {
 
 }
 
-
-/* =========================================================
-   14. SAVE STUDENT
-========================================================= */
-
 function saveStudent(id) {
 
     const studentId =
@@ -1796,9 +1607,6 @@ function saveStudent(id) {
         return;
 
     }
-
-
-    // Prevent duplicate Student IDs
 
     const duplicateId =
         adminUsers.some(
@@ -1900,11 +1708,6 @@ function saveStudent(id) {
     renderDashboard();
 
 }
-
-
-/* =========================================================
-   15. EDIT STUDENT
-========================================================= */
 
 function editStudent(id) {
 
@@ -2117,11 +1920,6 @@ function openLibrarianForm(librarian = null) {
 
 }
 
-
-/* =========================================================
-   17. SAVE LIBRARIAN
-========================================================= */
-
 function saveLibrarian(id) {
 
     const employeeId =
@@ -2265,11 +2063,6 @@ function saveLibrarian(id) {
 
 }
 
-
-/* =========================================================
-   18. EDIT LIBRARIAN
-========================================================= */
-
 function editLibrarian(id) {
 
     const librarian =
@@ -2289,51 +2082,6 @@ function editLibrarian(id) {
     }
 
 }
-
-
-/* =========================================================
-   19. TOGGLE USER STATUS
-========================================================= */
-
-function toggleUserStatus(id) {
-
-    const user =
-        adminUsers.find(
-            function (item) {
-
-                return item.id === id;
-
-            }
-        );
-
-
-    if (!user) {
-
-        return;
-
-    }
-
-
-    user.status =
-        user.status === "active"
-            ? "inactive"
-            : "active";
-
-
-    saveUsers();
-
-    renderStudents();
-
-    renderLibrarians();
-
-    renderDashboard();
-
-}
-
-
-/* =========================================================
-   20. DELETE USER
-========================================================= */
 
 function deleteUser(id) {
 
@@ -2409,11 +2157,6 @@ function deleteUser(id) {
     renderDashboard();
 
 }
-
-
-/* =========================================================
-   21. BOOK FORM
-========================================================= */
 
 function openBookForm(book = null) {
 
@@ -2830,11 +2573,6 @@ function openBookForm(book = null) {
 
 }
 
-
-/* =========================================================
-   22. SAVE BOOK
-========================================================= */
-
 function saveBook(id) {
 
     const bookId =
@@ -2944,9 +2682,6 @@ function saveBook(id) {
             "bookStatus"
         ).value;
 
-
-    /* ================= VALIDATION ================= */
-
     if (
         !bookId ||
         !title ||
@@ -3023,9 +2758,6 @@ function saveBook(id) {
 
     }
 
-
-    /* ================= AUTOMATIC STATUS ================= */
-
     if (availableCopies === 0) {
 
         status = "unavailable";
@@ -3037,9 +2769,6 @@ function saveBook(id) {
         status = "available";
 
     }
-
-
-    /* ================= DUPLICATE ID ================= */
 
     const duplicateId =
         adminBooks.some(
@@ -3061,10 +2790,6 @@ function saveBook(id) {
         return;
 
     }
-
-
-    /* ================= EDIT ================= */
-
     if (id) {
 
         const book =
@@ -3117,9 +2842,6 @@ function saveBook(id) {
         book.status = status;
 
     }
-
-
-    /* ================= ADD ================= */
 
     else {
 
@@ -3180,11 +2902,6 @@ function saveBook(id) {
     renderDashboard();
 
 }
-
-
-/* =========================================================
-   23. EDIT BOOK
-========================================================= */
 
 function editBook(id) {
 
@@ -3286,11 +3003,6 @@ function deleteBook(id) {
 
 }
 
-
-/* =========================================================
-   25. MODAL FUNCTIONS
-========================================================= */
-
 function closeModal() {
 
     modalOverlay.classList.remove(
@@ -3323,11 +3035,6 @@ modalOverlay.addEventListener(
 
     }
 );
-
-
-/* =========================================================
-   26. ADD BUTTONS
-========================================================= */
 
 document
     .getElementById("addStudentBtn")
@@ -3447,9 +3154,6 @@ document
         renderBooks
     );
 
-
-/* TRANSACTIONS */
-
 document
     .getElementById("transactionSearch")
     .addEventListener(
@@ -3464,16 +3168,6 @@ document
         "change",
         renderTransactions
     );
-
-
-/* =========================================================
-   28. TABLE ACTIONS
-========================================================= */
-
-/*
-   Instead of inline onclick attributes,
-   we use event delegation.
-*/
 
 document.addEventListener(
     "click",
@@ -3523,17 +3217,6 @@ document.addEventListener(
             editBook(id);
 
         }
-
-
-        else if (
-            action === "toggle-user"
-        ) {
-
-            toggleUserStatus(id);
-
-        }
-
-
         else if (
             action === "delete-user"
         ) {
@@ -3553,11 +3236,6 @@ document.addEventListener(
 
     }
 );
-
-
-/* =========================================================
-   29. VIEW ALL TRANSACTIONS
-========================================================= */
 
 const viewAllButton =
     document.querySelector(
@@ -3579,11 +3257,6 @@ if (viewAllButton) {
     );
 
 }
-
-
-/* =========================================================
-   30. LOGOUT
-========================================================= */
 
 document
     .getElementById("logoutBtn")
@@ -3607,11 +3280,6 @@ document
         }
     );
 
-
-/* =========================================================
-   31. HELPER FUNCTIONS
-========================================================= */
-
 function generateId(prefix) {
 
     return prefix +
@@ -3620,7 +3288,6 @@ function generateId(prefix) {
             .slice(-6);
 
 }
-
 
 function getToday() {
 
@@ -3649,11 +3316,6 @@ function capitalize(text) {
 
 }
 
-
-/* =========================================================
-   32. HTML SAFETY HELPERS
-========================================================= */
-
 function escapeHTML(value) {
 
     if (value === null ||
@@ -3673,26 +3335,15 @@ function escapeHTML(value) {
 
 }
 
-
 function escapeAttribute(value) {
 
     return escapeHTML(value);
 
 }
 
-
-/* =========================================================
-   33. INITIALIZE ADMIN PANEL
-========================================================= */
-
 populateBookCategories();
-
 renderDashboard();
-
 renderStudents();
-
 renderLibrarians();
-
 renderBooks();
-
 renderTransactions();
