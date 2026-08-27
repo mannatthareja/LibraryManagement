@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>LibBrigade | Librarian Dashboard</title>
+
+    <link rel="stylesheet" href="../css/librarian.css" />
+  </head>
+  
+  <body>
+    <div class="app-shell">
+      <!-- =====================================================
+         SIDEBAR
+         ===================================================== -->
+
+      <aside class="sidebar" id="sidebar">
+        <!-- BRAND -->
+        <div class="brand">
+          <div class="brand-logo">
+            <img src="../assets/logo.jpeg" alt="LibBrigade Logo" />
+          </div>
+
+          <div class="brand-text">
+            <div class="brand-name">LibBrigade</div>
+
+            <div class="brand-subtitle">University Library Portal</div>
+          </div>
+        </div>
+
+        <!-- =================================================
+             MAIN MENU
+             ================================================= -->
+
+        <div class="sidebar-section-title">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+          <a href="#dashboard" class="nav-item active">
+            <span class="nav-icon">⌂</span>
+            <span>Dashboard</span>
+          </a>
+
+          <a href="#books" class="nav-item">
+            <span class="nav-icon">▣</span>
+            <span>Books</span>
+          </a>
+
+          <a href="#issue-return" class="nav-item">
+            <span class="nav-icon">↔</span>
+            <span>Issue / Return</span>
+          </a>
+
+          <a href="#transactions" class="nav-item">
+            <span class="nav-icon">☷</span>
+            <span>Transactions</span>
+          </a>
+
+          
+
+          <a href="#analytics" class="nav-item">
+            <span class="nav-icon">▥</span>
+            <span>Analytics</span>
+          </a>
+        </nav>
+
+        <!-- =================================================
+             QUICK LINKS
+             ================================================= -->
+
+        <div class="sidebar-section-title">QUICK LINKS</div>
+
+        <nav class="sidebar-nav">
+          <a href="#add-book" class="nav-item">
+            <span class="nav-icon">+</span>
+            <span>Add New Book</span>
+          </a>
+
+          <a href="#activity" class="nav-item">
+            <span class="nav-icon">◷</span>
+            <span>Recent Activity</span>
+          </a>
+
+          <a href="#library-info" class="nav-item">
+            <span class="nav-icon">i</span>
+            <span>Library Info</span>
+          </a>
+        </nav>
+
+        <!-- =================================================
+             LIBRARIAN PROFILE
+             ================================================= -->
+
+        <div class="sidebar-profile">
+          <div class="profile-avatar">
+            <span>NK</span>
+          </div>
+
+          <div class="profile-details">
+            <strong> Neha Kapoor </strong>
+
+            <span> Librarian </span>
+          </div> 
+        </div>
+
+        <!-- =================================================
+             LIBRARY STATUS
+             ================================================= -->
+
+        <div class="sidebar-bottom">
+          <div class="library-status">
+            <span class="status-dot"></span>
+
+            <div>
+              <strong> Central Library </strong>
+
+              <small> Library is operational </small>
+            </div>
+          </div>
+
+          <div class="sidebar-footer">LibBrigade © 2026</div>
+        </div>
+      </aside>
+
+      <!-- =====================================================
+         MAIN CONTENT
+         ===================================================== -->
+
+      <main class="main-content">
+        <!-- =================================================
+             TOP HEADER
+             ================================================= -->
+
+        <header class="topbar">
+          <button class="mobile-menu" id="mobileMenuBtn" type="button">
+            ☰
+          </button>
+
+          <div class="topbar-title">
+            <span class="eyebrow"> LIBRARIAN PORTAL </span>
+
+            <span class="page-title"> Library Management </span>
+          </div>
+
+          <div class="topbar-actions">
+            
+
+            <!-- TOP PROFILE -->
+
+            <div class="profile profile-clickable" id="topProfile">
+              <div class="profile-avatar">NK</div>
+
+              <div class="profile-text">
+                <strong>Neha Kapoor</strong>
+                <span>Librarian</span>
+              </div>
+
+              <span class="profile-arrow" id="profileArrow">⌄</span>
+
+              <div class="logout-option" id="logoutOption">
+                <span class="logout-icon">↪</span>
+                <span>Log out</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- =================================================
+             PAGE CONTENT
+             ================================================= -->
+
+        <div class="content">
+          <!-- =================================================
+                 DASHBOARD HERO
+                 ================================================= -->
+
+          <section id="dashboard" class="hero-section">
+            <div>
+              <span class="eyebrow"> LIBRARY AT A GLANCE </span>
+
+              <h1>Welcome back, Neha!</h1>
+
+              <p>
+                Here's what's happening in your library today. Manage books,
+                members and circulation from one place.
+              </p>
+
+              <div class="session-pill" id="sessionInfo">
+                Session information
+              </div>
+            </div>
+
+            <!-- HERO ILLUSTRATION -->
+
+            <div class="hero-illustration" aria-hidden="true">
+              <div class="book-stack">
+                <span class="book book-1"></span>
+
+                <span class="book book-2"></span>
+
+                <span class="book book-3"></span>
+              </div>
+
+              <div class="leaf">⌁</div>
+            </div>
+          </section>
+
+          <!-- =================================================
+                 STATISTICS
+                 ================================================= -->
+
+          <section class="stats-grid">
+            <!-- TOTAL BOOKS -->
+
+            <article class="stat-card">
+              <div class="stat-icon blue">▣</div>
+
+              <div>
+                <span class="stat-label"> Total Books </span>
+
+                <strong id="totalBooks"> 0 </strong>
+
+                <small> Unique titles in library </small>
+              </div>
+            </article>
+
+            <!-- AVAILABLE BOOKS -->
+
+            <article class="stat-card">
+              <div class="stat-icon green">✓</div>
+
+              <div>
+                <span class="stat-label"> Available Copies </span>
+
+                <strong id="availableBooks"> 0 </strong>
+
+                <small> Ready to issue </small>
+              </div>
+            </article>
+
+            <!-- ISSUED BOOKS -->
+
+            <article class="stat-card">
+              <div class="stat-icon purple">↔</div>
+
+              <div>
+                <span class="stat-label"> Issued Copies </span>
+
+                <strong id="issuedBooks"> 0 </strong>
+
+                <small> Currently borrowed </small>
+              </div>
+            </article>
+
+            <!-- OVERDUE -->
+
+            <article class="stat-card">
+              <div class="stat-icon red">!</div>
+
+              <div>
+                <span class="stat-label"> Overdue Books </span>
+
+                <strong id="overdueBooks"> 0 </strong>
+
+                <small> Need attention </small>
+              </div>
+            </article>
+          </section>
+
+          <!-- =================================================
+                 ANALYTICS
+                 ================================================= -->
+
+          <section id="analytics" class="section-block">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow"> LIBRARY ANALYTICS </span>
+
+                <h2>Circulation Overview</h2>
+
+                <p>Real-time overview of your library collection.</p>
+              </div>
+            </div>
+
+            <div class="analytics-grid">
+              <!-- BOOK AVAILABILITY -->
+
+              <article class="panel availability-panel">
+                <div class="panel-heading">
+                  <div>
+                    <h3>Book Availability</h3>
+
+                    <p>Current copy distribution</p>
+                  </div>
+
+                  <span class="panel-badge"> Live </span>
+                </div>
+
+                <div class="availability-row">
+                  <div class="availability-value">
+                    <strong id="analyticsAvailable"> 0 </strong>
+
+                    <span> Available </span>
+                  </div>
+
+                  <div class="availability-value">
+                    <strong id="analyticsIssued"> 0 </strong>
+
+                    <span> Issued </span>
+                  </div>
+                </div>
+
+                <!-- AVAILABLE BAR -->
+
+                <div class="progress-group">
+                  <div class="progress-label">
+                    <span> Available </span>
+
+                    <strong id="analyticsAvailableLabel"> Copies </strong>
+                  </div>
+
+                  <div class="progress-track">
+                    <div
+                      id="availableBar"
+                      class="progress-fill green-fill"
+                      style="width: 0%"
+                    ></div>
+                  </div>
+                </div>
+
+                <!-- ISSUED BAR -->
+
+                <div class="progress-group">
+                  <div class="progress-label">
+                    <span> Issued </span>
+
+                    <strong> Copies </strong>
+                  </div>
+
+                  <div class="progress-track">
+                    <div
+                      id="issuedBar"
+                      class="progress-fill blue-fill"
+                      style="width: 0%"
+                    ></div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- CATEGORY ANALYTICS -->
+
+              <article class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <h3>Books by Category</h3>
+
+                    <p>Collection distribution</p>
+                  </div>
+                </div>
+
+                <div id="categoryAnalytics" class="category-list">
+                  <p class="empty-state">Loading category data...</p>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- =================================================
+                 QUICK ACTIONS
+                 ================================================= -->
+
+          <section class="section-block">
+            <div class="section-heading compact">
+              <div>
+                <span class="eyebrow"> QUICK ACTIONS </span>
+
+                <h2>Manage Library Operations</h2>
+              </div>
+            </div>
+
+            <div class="quick-grid">
+              <button
+                class="quick-card blue-card"
+                id="addBookBtn"
+                type="button"
+              >
+                <span class="quick-icon"> + </span>
+
+                <span>
+                  <strong> Add New Book </strong>
+
+                  <small> Add a book to the library collection </small>
+                </span>
+
+                <span class="arrow"> → </span>
+              </button>
+
+              <button
+                class="quick-card green-card"
+                id="issueBookBtn"
+                type="button"
+              >
+                <span class="quick-icon"> ↗ </span>
+
+                <span>
+                  <strong> Issue Book </strong>
+
+                  <small> Issue a book to an active student </small>
+                </span>
+
+                <span class="arrow"> → </span>
+              </button>
+
+              <button
+                class="quick-card purple-card"
+                id="returnBookBtn"
+                type="button"
+              >
+                <span class="quick-icon"> ↙ </span>
+
+                <span>
+                  <strong> Return Book </strong>
+
+                  <small> Process a returned library book </small>
+                </span>
+
+                <span class="arrow"> → </span>
+              </button>
+            </div>
+          </section>
+
+          <!-- =================================================
+                 BOOK MANAGEMENT
+                 ================================================= -->
+
+          <section id="books" class="section-block">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow"> COLLECTION </span>
+
+                <h2>Book Management</h2>
+
+                <p>Search, filter, edit and manage your library books.</p>
+              </div>
+
+              <button class="primary-button" id="viewBooksBtn" type="button">
+                View All Books →
+              </button>
+            </div>
+
+            <!-- FILTER PANEL -->
+
+            <div class="panel filter-panel">
+              <div class="search-box">
+                <span> ⌕ </span>
+
+                <input
+                  id="searchInput"
+                  type="search"
+                  placeholder="Search by title, author or ISBN"
+                />
+              </div>
+
+              <select id="categoryFilter">
+                <option value="all">All Categories</option>
+
+                <option value="Programming">Programming</option>
+
+                <option value="Web Development">Web Development</option>
+
+                <option value="Artificial Intelligence">
+                  Artificial Intelligence
+                </option>
+
+                <option value="Machine Learning">Machine Learning</option>
+
+                <option value="Data Structures & Algorithms">
+                  Data Structures & Algorithms
+                </option>
+
+                <option value="Database">Database</option>
+
+                <option value="Computer Networks">Computer Networks</option>
+
+                <option value="Operating Systems">Operating Systems</option>
+              </select>
+
+              <select id="statusFilter">
+                <option value="all">All Status</option>
+
+                <option value="available">Available</option>
+
+                <option value="issued">Issued</option>
+              </select>
+
+              <select id="sortBooks">
+                <option value="none">Sort By</option>
+
+                <option value="titleAZ">Title A-Z</option>
+
+                <option value="titleZA">Title Z-A</option>
+
+                <option value="author">Author</option>
+              </select>
+            </div>
+
+            <div id="bookList" class="books-grid"></div>
+          </section>
+
+          <!-- =================================================
+                 ADD NEW BOOK
+                 ================================================= -->
+
+          <section id="add-book" class="section-block">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow"> COLLECTION MANAGEMENT </span>
+
+                <h2>Add New Book</h2>
+
+                <p>Add a new book and its copy information.</p>
+              </div>
+            </div>
+
+            <form id="addBookForm" class="panel form-panel">
+              <div class="form-grid">
+                <label>
+                  <span> Book Title </span>
+
+                  <input
+                    id="bookTitle"
+                    type="text"
+                    placeholder="Enter book title"
+                    required
+                  />
+                </label>
+
+                <label>
+                  <span> Author </span>
+
+                  <input
+                    id="bookAuthor"
+                    type="text"
+                    placeholder="Enter author name"
+                    required
+                  />
+                </label>
+
+                <label>
+                  <span> Category </span>
+
+                  <select id="bookCategory" required>
+                    <option value="">Select Category</option>
+
+                    <option value="Programming">Programming</option>
+
+                    <option value="Web Development">Web Development</option>
+
+                    <option value="Artificial Intelligence">
+                      Artificial Intelligence
+                    </option>
+
+                    <option value="Machine Learning">Machine Learning</option>
+
+                    <option value="Data Structures & Algorithms">
+                      Data Structures & Algorithms
+                    </option>
+
+                    <option value="Database">Database</option>
+
+                    <option value="Computer Networks">Computer Networks</option>
+
+                    <option value="Operating Systems">Operating Systems</option>
+                  </select>
+                </label>
+
+                <label>
+                  <span> ISBN </span>
+
+                  <div class="inline-input">
+                    <input
+                      id="bookISBN"
+                      type="text"
+                      placeholder="ISBN-10 / ISBN-13"
+                      required
+                    />
+
+                    <button
+                      id="findBookBtn"
+                      class="secondary-button"
+                      type="button"
+                    >
+                      Find Details
+                    </button>
+                  </div>
+
+                  <small id="apiMessage" class="helper-message"></small>
+                </label>
+
+                <label>
+                  <span> Number of Copies </span>
+
+                  <input
+                    id="bookCopies"
+                    type="number"
+                    min="1"
+                    value="1"
+                    required
+                  />
+                </label>
+
+                <label>
+                  <span> Rack </span>
+
+                  <input
+                    id="bookRack"
+                    type="text"
+                    placeholder="Example: Rack A"
+                    required
+                  />
+                </label>
+
+                <label>
+                  <span> Shelf </span>
+
+                  <input
+                    id="bookShelf"
+                    type="text"
+                    placeholder="Example: A-01"
+                    required
+                  />
+                </label>
+              </div>
+
+              <div class="form-actions">
+                <button class="primary-button" type="submit">Add Book</button>
+
+                <span id="formMessage" class="form-message"></span>
+              </div>
+            </form>
+          </section>
+
+          <!-- =================================================
+                 EDIT BOOK
+                 ================================================= -->
+
+          <section id="editSection" class="section-block" style="display: none">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow"> COLLECTION MANAGEMENT </span>
+
+                <h2>Edit Book</h2>
+
+                <p>Update book information while preserving issued copies.</p>
+              </div>
+            </div>
+
+            <form id="editBookForm" class="panel form-panel">
+              <input id="editBookId" type="hidden" />
+
+              <div class="form-grid">
+                <label>
+                  <span> Book Title </span>
+
+                  <input id="editBookTitle" type="text" required />
+                </label>
+
+                <label>
+                  <span> Author </span>
+
+                  <input id="editBookAuthor" type="text" required />
+                </label>
+
+                <label>
+                  <span> Category </span>
+
+                  <select id="editBookCategory" required>
+                    <option value="Programming">Programming</option>
+
+                    <option value="Web Development">Web Development</option>
+
+                    <option value="Artificial Intelligence">
+                      Artificial Intelligence
+                    </option>
+
+                    <option value="Machine Learning">Machine Learning</option>
+
+                    <option value="Data Structures & Algorithms">
+                      Data Structures & Algorithms
+                    </option>
+
+                    <option value="Database">Database</option>
+
+                    <option value="Computer Networks">Computer Networks</option>
+
+                    <option value="Operating Systems">Operating Systems</option>
+                  </select>
+                </label>
+
+                <label>
+                  <span> ISBN </span>
+
+                  <input id="editBookISBN" type="text" required />
+                </label>
+
+                <label>
+                  <span> Total Copies </span>
+
+                  <input id="editBookCopies" type="number" min="1" required />
+                </label>
+
+                <label>
+                  <span> Rack </span>
+
+                  <input id="editBookRack" type="text" required />
+                </label>
+
+                <label>
+                  <span> Shelf </span>
+
+                  <input id="editBookShelf" type="text" required />
+                </label>
+              </div>
+
+              <div class="form-actions">
+                <button class="primary-button" type="submit">
+                  Save Changes
+                </button>
+
+                <button
+                  class="secondary-button"
+                  id="cancelEditBtn"
+                  type="button"
+                >
+                  Cancel
+                </button>
+
+                <span id="editMessage" class="form-message"></span>
+              </div>
+            </form>
+          </section>
+
+          <!-- =================================================
+                 ISSUE / RETURN
+                 ================================================= -->
+
+          <section id="issue-return" class="section-block">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow"> CIRCULATION </span>
+
+                <h2>Issue & Return</h2>
+
+                <p>Manage student borrowing and book returns.</p>
+              </div>
+            </div>
+
+            <div class="forms-two-column">
+              <!-- ISSUE BOOK -->
+
+              <form id="issueBookForm" class="panel form-panel">
+                <div class="form-icon green">↗</div>
+
+                <h3>Issue Book</h3>
+
+                <p class="form-description">
+                  Assign an available book to an active student.
+                </p>
+
+                <label>
+                  <span> Student </span>
+
+                  <select id="studentSelect" required></select>
+                </label>
+
+                <label>
+                  <span> Book </span>
+
+                  <select id="issueBookSelect" required></select>
+                </label>
+
+                <div class="form-actions">
+                  <button class="primary-button green-button" type="submit">
+                    Issue Book
+                  </button>
+
+                  <span id="issueMessage" class="form-message"></span>
+                </div>
+              </form>
+
+              <!-- RETURN BOOK -->
+
+              <form id="returnBookForm" class="panel form-panel">
+                <div class="form-icon purple">↙</div>
+
+                <h3>Return Book</h3>
+
+                <p class="form-description">
+                  Process an issued or overdue book return.
+                </p>
+
+                <label>
+                  <span> Issued Transaction </span>
+
+                  <select id="returnTransactionSelect" required></select>
+                </label>
+
+                <div class="return-info">
+                  <span>
+                    Fine is calculated automatically at ₹10 per late day.
+                  </span>
+                </div>
+
+                <div class="form-actions">
+                  <button class="primary-button purple-button" type="submit">
+                    Return Book
+                  </button>
+
+                  <span id="returnMessage" class="form-message"></span>
+                </div>
+              </form>
+            </div>
+          </section>
+
+
+          <!-- =================================================
+                 TRANSACTION HISTORY
+                 ================================================= -->
+
+          <section id="transactions" class="section-block">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow"> CIRCULATION RECORDS </span>
+
+                <h2>Transaction History</h2>
+
+                <p>View all book issue, return, overdue and fine details.</p>
+              </div>
+            </div>
+
+            <div class="panel transaction-panel">
+              <div class="transaction-table-wrapper">
+                <table class="transaction-table">
+                  <thead>
+                    <tr>
+                      <th>Transaction ID</th>
+                      <th>Student</th>
+                      <th>Book</th>
+                      <th>Issued</th>
+                      <th>Due</th>
+                      <th>Returned</th>
+                      <th>Status</th>
+                      <th>Fine</th>
+                    </tr>
+                  </thead>
+                  <tbody id="transactionList"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+          <!-- =================================================
+                 RECENT ACTIVITY
+                 ================================================= -->
+
+          <section id="activity" class="section-block">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow"> RECENT ACTIVITY </span>
+
+                <h2>Library Activity</h2>
+
+                <p>Latest actions performed in the library.</p>
+              </div>
+            </div>
+
+            <div class="panel activity-panel">
+              <ul id="activityList" class="activity-list"></ul>
+            </div>
+          </section>
+
+
+          <!-- =================================================
+                 LIBRARY INFORMATION
+                 ================================================= -->
+
+          <section id="library-info" class="section-block">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow"> LIBRARY INFORMATION </span>
+
+                <h2>Central Library</h2>
+
+                <p>Essential information for students and library visitors.</p>
+              </div>
+            </div>
+
+            <div class="library-info-grid">
+              <article class="panel info-card">
+                <h3>Contact & Location</h3>
+                <p><strong>Location:</strong> Academic Block, Ground Floor</p>
+                <p><strong>Email:</strong> library@libbrigade.edu</p>
+                <p><strong>Phone:</strong> +91 98765 43210</p>
+              </article>
+
+              <article class="panel info-card">
+                <h3>Opening Hours</h3>
+                <p><strong>Monday – Friday:</strong> 8:00 AM – 8:00 PM</p>
+                <p><strong>Saturday:</strong> 9:00 AM – 4:00 PM</p>
+                <p><strong>Sunday:</strong> Closed</p>
+              </article>
+
+              <article class="panel info-card">
+                <h3>Borrowing Rules</h3>
+                <p>Books are issued for 14 days.</p>
+                <p>Late returns are charged ₹10 per day.</p>
+                <p>Please carry your student ID for every transaction.</p>
+              </article>
+
+              <article class="panel info-card">
+                <h3>Library Support</h3>
+                <p><strong>Librarian:</strong> Neha Kapoor</p>
+                <p>Ask the desk staff for help locating books, renewals, or account questions.</p>
+              </article>
+            </div>
+          </section>
+          <!-- =================================================
+                 FOOTER
+                 ================================================= -->
+
+          <footer class="page-footer">
+            <strong> LibBrigade </strong>
+
+            <span> University Library Management System </span>
+
+            <span> © 2026 LibBrigade </span>
+          </footer>
+        </div>
+      </main>
+    </div>
+
+    <!-- =========================================================
+     SHARED DATA
+     ========================================================= -->
+
+    <script src="../data/users.js"></script>
+    <script src="../data/books.js"></script>
+    <script src="../data/categories.js"></script>
+    <script src="../data/transactions.js"></script>
+    <script src="../data/activity.js"></script>
+    <script src="../data/notifications.js"></script>
+    <script src="../data/wishlist.js"></script>
+
+    <!-- =========================================================
+     LIBRARIAN JS
+     ========================================================= -->
+
+    <script src="../js/librarian.js"></script>
+
+    <!-- =========================================================
+     SIDEBAR / MOBILE NAVIGATION
+     ========================================================= -->
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const mobileButton = document.getElementById("mobileMenuBtn");
+
+        const sidebar = document.getElementById("sidebar");
+
+        /*
+         * MOBILE SIDEBAR
+         */
+
+        if (mobileButton && sidebar) {
+          mobileButton.addEventListener("click", function () {
+            sidebar.classList.toggle("mobile-open");
+          });
+        }
+
+        /*
+         * SIDEBAR ACTIVE ITEM
+         */
+
+        document.querySelectorAll(".nav-item").forEach(function (item) {
+          item.addEventListener("click", function () {
+            document.querySelectorAll(".nav-item").forEach(function (nav) {
+              nav.classList.remove("active");
+            });
+
+            item.classList.add("active");
+
+            /*
+             * Close mobile sidebar
+             */
+
+            if (window.innerWidth <= 900 && sidebar) {
+              sidebar.classList.remove("mobile-open");
+            }
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
