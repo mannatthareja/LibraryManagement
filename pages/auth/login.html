@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | LibBrigade</title>
+    <link rel="stylesheet" href="../../css/global.css" />
+    <link rel="stylesheet" href="../../css/login.css" />
+  </head>
+
+  <body class="login-page">
+    <main class="login-main">
+      <div class="login-container">
+
+        <div class="login-brand">
+          <img src="../../assets/images/logo.png" alt="LibBrigade Logo" />
+          <h1>LibBrigade</h1>
+        </div>
+
+        <section class="login-card">
+          <div class="login-heading">
+            <h2>Login to Your Account</h2>
+
+            <p>Use your official university email and password</p>
+          </div>
+
+
+          <div id="loginMessage" class="login-message"></div>
+
+          <form id="loginForm" class="login-form" novalidate>
+            <div class="form-group">
+              <label for="email"> Official Email ID </label>
+
+              <div class="input-wrapper">
+                <span class="input-icon"> ✉ </span>
+
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  class="has-icon"
+                  placeholder="your.email@libbrigade.edu"
+                  autocomplete="username"
+                />
+              </div>
+
+              <p id="emailError" class="form-error"></p>
+            </div>
+
+            <div class="form-group">
+              <label for="password"> Password </label>
+
+              <div class="input-wrapper">
+                <span class="input-icon"> 🔒 </span>
+
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  class="has-icon"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                />
+
+                <button
+                  type="button"
+                  id="togglePassword"
+                  class="password-toggle"
+                  aria-label="Show password"
+                >
+                  👁
+                </button>
+              </div>
+
+              <p id="passwordError" class="form-error"></p>
+            </div>
+
+
+            <div class="form-options">
+              <a href="#" id="forgotPassword" class="forgot-password">
+                Forgot Password?
+              </a>
+            </div>
+
+
+            <button type="submit" id="loginButton" class="login-button">
+              <span> ⇥ </span>
+
+              Login
+            </button>
+          </form>
+
+          <div class="access-divider">
+            <span> 🛡 Official Access Only </span>
+          </div>
+
+          <div class="access-notice">
+            <div class="notice-icon">ⓘ</div>
+
+            <div>
+              <h3>Official Access Only</h3>
+
+              <p>
+                Use your official university email account to login.
+                Unauthorized access is strictly prohibited.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+
+    <footer class="login-footer">
+      © 2026 LibBrigade. All rights reserved.
+    </footer>
+
+    <script src="../../data/users.js"></script>
+    <script src="../../js/common/auth.js"></script>
+  </body>
+</html>
