@@ -1,12 +1,4 @@
-/* =========================================================
-   LIBBRIGADE - STUDENT DASHBOARD
-   Basic JavaScript + LocalStorage
-   ========================================================= */
-
-/* =========================================================
-   1. LOCAL STORAGE HELPERS
-   ========================================================= */
-
+// saving data in local storage and loading it !
 function saveData(key, data) {
   localStorage.setItem("libbrigade_" + key, JSON.stringify(data));
 }
@@ -25,57 +17,33 @@ function loadData(key, defaultValue) {
   return defaultValue;
 }
 
-/* =========================================================
-   2. INITIAL DATA
-   ========================================================= */
-
-/*
-   The original data files are loaded before this file.
-
-   We copy their data into LocalStorage the first time.
-*/
-
+// storing data here(hardcoded)
 let studentBooks = loadData("books", typeof books !== "undefined" ? books : []);
-
 let studentUsers = loadData("users", typeof users !== "undefined" ? users : []);
-
 let studentTransactions = loadData(
   "transactions",
   typeof transactions !== "undefined" ? transactions : [],
 );
-
 let studentWishlist = loadData(
   "wishlist",
   typeof wishlist !== "undefined" ? wishlist : [],
 );
-
 let studentNotifications = loadData(
   "notifications",
   typeof notifications !== "undefined" ? notifications : [],
 );
-
 let studentActivities = loadData(
   "activity",
   typeof activities !== "undefined" ? activities : [],
 );
 
-/*
-   First-time setup.
-*/
 saveData("books", studentBooks);
 saveData("users", studentUsers);
 saveData("transactions", studentTransactions);
 saveData("wishlist", studentWishlist);
 saveData("notifications", studentNotifications);
 saveData("activity", studentActivities);
-
-/* =========================================================
-   3. FIND LOGGED-IN STUDENT
-   ========================================================= */
-/* =========================================================
-   BOOK IMAGE MAPPING
-   ========================================================= */
-
+//getting book images here
 function getBookImage(book) {
   if (!book || !book.title) {
     return "../../assets/images/books/cleancode.jpg";
@@ -83,12 +51,10 @@ function getBookImage(book) {
 
   const title = book.title.toLowerCase().trim();
 
-  /* Hands-On Machine Learning */
   if (title.includes("hands-on machine learning")) {
     return "../../assets/images/books/hands-on-ml.jpg";
   }
 
-  /* Artificial Intelligence: A Modern Approach */
   if (
     title.includes("artificial intelligence") &&
     title.includes("modern approach")
@@ -96,32 +62,26 @@ function getBookImage(book) {
     return "../../assets/images/books/ai-modern-approach.jpg";
   }
 
-  /* Clean Code */
   if (title.includes("clean code")) {
     return "../../assets/images/books/cleancode.jpg";
   }
 
-  /* Introduction to Algorithms / CLRS */
   if (title.includes("introduction to algorithms") || title.includes("clrs")) {
     return "../../assets/images/books/clrs.jpg";
   }
 
-  /* Computer Networks */
   if (title.includes("computer networks")) {
     return "../../assets/images/books/computer-networks.jpg";
   }
 
-  /* Database */
   if (title.includes("database") || title.includes("database system")) {
     return "../../assets/images/books/database.jpg";
   }
 
-  /* Deep Learning */
   if (title.includes("deep learning")) {
     return "../../assets/images/books/deep-learning.jpg";
   }
 
-  /* Data Structures / DSA */
   if (
     title.includes("data structures") ||
     title.includes("dsa") ||
@@ -130,17 +90,14 @@ function getBookImage(book) {
     return "../../assets/images/books/dsa.jpg";
   }
 
-  /* Eloquent JavaScript */
   if (title.includes("eloquent javascript")) {
     return "../../assets/images/books/eloquent-js.jpg";
   }
 
-  /* JavaScript: The Good Parts */
   if (title.includes("javascript") && title.includes("good parts")) {
     return "../../assets/images/books/javascript-good-parts.jpg";
   }
 
-  /* Operating System Concepts */
   if (
     title.includes("operating system") ||
     title.includes("operating system concepts")
@@ -148,70 +105,30 @@ function getBookImage(book) {
     return "../../assets/images/books/os.jpg";
   }
 
-  /* Python Crash Course */
   if (title.includes("python crash course")) {
     return "../../assets/images/books/python-crash-course.jpg";
   }
 
-  /* Fallback */
   return "../../assets/images/books/cleancode.jpg";
 }
 
 function getLoggedInStudent() {
-  const session = localStorage.getItem("currentUser");
+    const session = localStorage.getItem("currentUser");
 
-  if (!session) {
-    console.log("No student session found.");
-    return null;
-  }
+    if (!session) {
+        return null;
+    }
 
-  try {
     const loggedUser = JSON.parse(session);
 
-    if (!loggedUser) {
-      return null;
-    }
-
-    /*
-           Match using id first.
-        */
-
-    let student = studentUsers.find(function (user) {
-      return user.id === loggedUser.id;
+    const student = studentUsers.find(function (user) {
+        return user.id === loggedUser.id;
     });
 
-    /*
-           If id doesn't match, try studentId.
-        */
-
-    if (!student && loggedUser.studentId) {
-      student = studentUsers.find(function (user) {
-        return user.studentId === loggedUser.studentId;
-      });
-    }
-
     return student || loggedUser;
-  } catch (error) {
-    console.log("Invalid currentUser data.");
-
-    return null;
-  }
 }
 
 const currentStudent = getLoggedInStudent();
-
-/*
-   If there is no session, don't break the whole page.
-   We simply use the first student from the data.
-*/
-
-if (!currentStudent) {
-  console.log("No current student session. Using first student for demo.");
-}
-
-/* =========================================================
-   4. CURRENT STUDENT ID
-   ========================================================= */
 
 function getStudentId() {
   if (currentStudent) {
@@ -224,10 +141,6 @@ function getStudentId() {
 }
 
 const studentId = getStudentId();
-
-/* =========================================================
-   5. GENERAL HELPERS
-   ========================================================= */
 
 function getBook(bookId) {
   return studentBooks.find(function (book) {
@@ -271,9 +184,6 @@ function daysBetween(date1, date2) {
   return Math.ceil((second - first) / oneDay);
 }
 
-/* =========================================================
-   6. USER TRANSACTIONS
-   ========================================================= */
 
 function getStudentTransactions() {
   if (!studentId) {

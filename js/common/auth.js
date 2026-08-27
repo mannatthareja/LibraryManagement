@@ -1,227 +1,120 @@
-/* =========================================
-   LIBBRIGADE AUTHENTICATION
-========================================= */
-
-/* =========================================
-   GET FORM ELEMENTS
-========================================= */
-
 const loginForm = document.getElementById("loginForm");
-
 const emailInput = document.getElementById("email");
-
 const passwordInput = document.getElementById("password");
-
 const togglePassword = document.getElementById("togglePassword");
-
 const loginMessage = document.getElementById("loginMessage");
-
 const emailError = document.getElementById("emailError");
-
 const passwordError = document.getElementById("passwordError");
-
 const forgotPassword = document.getElementById("forgotPassword");
 
-/* =========================================
-   SHOW / HIDE PASSWORD
-========================================= */
+// SHOW / HIDE PASSWORD
 
 togglePassword.addEventListener("click", function () {
   if (passwordInput.type === "password") {
     passwordInput.type = "text";
-
     togglePassword.textContent = "🙈";
-
-    togglePassword.setAttribute("aria-label", "Hide password");
   } else {
     passwordInput.type = "password";
-
     togglePassword.textContent = "👁";
-
-    togglePassword.setAttribute("aria-label", "Show password");
   }
 });
 
-/* =========================================
-   CLEAR ERRORS
-========================================= */
+// CLEAR OLD ERRORS
 
 function clearErrors() {
   emailError.textContent = "";
-
   passwordError.textContent = "";
 
   emailError.classList.remove("show");
-
   passwordError.classList.remove("show");
 
   loginMessage.textContent = "";
-
   loginMessage.className = "login-message";
 }
 
-/* =========================================
-   EMAIL VALIDATION
-========================================= */
+// CHECK EMAIL
 
 function validateEmail(email) {
-  /*
-        Official LibBrigade university
-        email format.
-
-        Example:
-
-        aarav@libbrigade.edu
-    */
-
-  const emailPattern = /^[^\s@]+@libbrigade\.edu$/i;
-
-  return emailPattern.test(email);
+  return /^[^\s@]+@libbrigade\.edu$/i.test(email);
 }
 
-/* =========================================
-   PASSWORD VALIDATION
-========================================= */
-
-function validatePassword(password) {
-  return password.length > 0;
-}
-
-/* =========================================
-   SHOW ERROR
-========================================= */
+// SHOW ERROR
 
 function showError(element, message) {
   element.textContent = message;
-
   element.classList.add("show");
 }
 
-/* =========================================
-   LOGIN
-========================================= */
+// LOGIN
 
 loginForm.addEventListener("submit", function (event) {
-  /*
-            Prevent page refresh.
-        */
-
   event.preventDefault();
 
   clearErrors();
 
   const email = emailInput.value.trim();
-
   const password = passwordInput.value;
 
-  let isValid = true;
-
-  /* ---------- EMAIL CHECK ---------- */
-
+  let valid = true;
   if (email === "") {
     showError(emailError, "Please enter your official email ID.");
-
-    isValid = false;
+    valid = false;
   } else if (!validateEmail(email)) {
     showError(emailError, "Please use your official @libbrigade.edu email.");
-
-    isValid = false;
+    valid = false;
   }
-
-  /* ---------- PASSWORD CHECK ---------- */
 
   if (password === "") {
     showError(passwordError, "Please enter your password.");
-
-    isValid = false;
+    valid = false;
   }
 
-  /*
-            Stop if form validation fails.
-        */
-
-  if (!isValid) {
+  if (!valid) {
     return;
   }
-
-  /* =================================
-           FIND USER
-        ================================== */
+  // FIND USER
 
   const user = users.find(function (user) {
     return user.email.toLowerCase() === email.toLowerCase();
   });
 
-  /* =================================
-           CHECK USER + PASSWORD
-        ================================== */
+  // CHECK EMAIL AND PASSWORD
 
   if (!user || user.password !== password) {
     loginMessage.textContent = "Invalid email or password.";
-
-    loginMessage.classList.add("show", "error");
-
+    loginMessage.className = "login-message show error";
     return;
   }
 
-  /* =================================
-           CHECK ACCOUNT STATUS
-        ================================== */
+  // SAVE USER
 
-  if (user.status !== "active") {
-    loginMessage.textContent =
-      "Your account is currently inactive. Please contact the library administrator.";
-
-    loginMessage.classList.add("show", "error");
-
-    return;
-  }
-
-  /* =================================
-           SAVE LOGGED-IN USER
-        ================================== */
-
+  localStorage.setItem("currentUser", JSON.stringify(user));
   localStorage.setItem("loggedInUser", JSON.stringify(user));
 
-  setCurrentUser(user);
-
-  /* =================================
-           SUCCESS MESSAGE
-        ================================== */
+  // SUCCESS MESSAGE
 
   loginMessage.textContent = "Login successful. Redirecting...";
+  loginMessage.className = "login-message show success";
 
-  loginMessage.classList.add("show", "success");
-
-  /* =================================
-           ROLE-BASED REDIRECTION
-        ================================= */
+  // REDIRECT
 
   setTimeout(function () {
-    const dashboardPaths = {
-      student: "../student/home.html",
-      librarian: "../librarian/dashboard.html",
-      admin: "../admin/dashboard.html",
-    };
-
-    const dashboardPath = dashboardPaths[user.role];
-
-    if (!dashboardPath) {
+    if (user.role === "student") {
+      window.location.href = "../student/home.html";
+    } else if (user.role === "librarian") {
+      window.location.href = "../librarian/dashboard.html";
+    } else if (user.role === "admin") {
+      window.location.href = "../admin/dashboard.html";
+    } else {
       loginMessage.textContent =
         "Invalid user role. Please contact the administrator.";
 
       loginMessage.className = "login-message show error";
-
-      return;
     }
-
-    window.location.href = dashboardPath;
   }, 700);
 });
 
-/* =========================================
-   FORGOT PASSWORD
-========================================= */
+// FORGOT PASSWORD
 
 forgotPassword.addEventListener("click", function (event) {
   event.preventDefault();
@@ -231,130 +124,40 @@ forgotPassword.addEventListener("click", function (event) {
   );
 });
 
-/* ============================================================
-   LIBBRIGADE AUTHENTICATION
-============================================================ */
-
-
-/* ============================================================
-   SESSION KEY
-============================================================ */
-
-const AUTH_USER_KEY =
-  "currentUser";
-
-
-/* ============================================================
-   SAVE CURRENT USER
-============================================================ */
-
-function setCurrentUser(
-  user
-) {
-
-  localStorage.setItem(
-    AUTH_USER_KEY,
-    JSON.stringify(user)
-  );
-
-}
-
-
-/* ============================================================
-   GET CURRENT USER
-============================================================ */
+// GET CURRENT USER
 
 function getCurrentUser() {
+  const user = localStorage.getItem("currentUser");
 
-  const stored =
-    localStorage.getItem(
-      AUTH_USER_KEY
-    );
-
-
-  if (!stored) {
-
-    return null;
-
+  if (user) {
+    return JSON.parse(user);
   }
 
-
-  try {
-
-    return JSON.parse(
-      stored
-    );
-
-  } catch {
-
-    return null;
-
-  }
-
+  return null;
 }
 
-
-/* ============================================================
-   CHECK LOGIN
-============================================================ */
+// CHECK IF USER IS LOGGED IN
 
 function isLoggedIn() {
-
-  return (
-    getCurrentUser() !== null
-  );
-
+  return getCurrentUser() !== null;
 }
 
-
-/* ============================================================
-   LOGOUT
-============================================================ */
+// LOGOUT
 
 function logoutUser() {
+  localStorage.removeItem("currentUser");
+  localStorage.removeItem("loggedInUser");
 
-  localStorage.removeItem(
-    AUTH_USER_KEY
-  );
-
-
-  localStorage.removeItem(
-    "loggedInUser"
-  );
-
-
-  localStorage.removeItem(
-    "libbrigadeCurrentUser"
-  );
-
-
-  localStorage.removeItem(
-    "user"
-  );
-
-
-  window.location.href =
-    "../auth/login.html";
-
+  window.location.href = "../auth/login.html";
 }
 
-
-/* ============================================================
-   REQUIRE LOGIN
-============================================================ */
+// PROTECT DASHBOARD
 
 function requireLogin() {
-
   if (!isLoggedIn()) {
-
-    window.location.href =
-      "../auth/login.html";
-
+    window.location.href = "../auth/login.html";
     return false;
-
   }
 
-
   return true;
-
 }

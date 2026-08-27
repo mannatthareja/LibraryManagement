@@ -7,48 +7,27 @@
     <link rel="stylesheet" href="../../css/global.css" />
     <link rel="stylesheet" href="../../css/login.css" />
   </head>
-  
+
   <body class="login-page">
     <main class="login-main">
       <div class="login-container">
-        <!-- =====================================
-                 LIBBRIGADE BRANDING
-            ====================================== -->
 
         <div class="login-brand">
           <img src="../../assets/images/logo.png" alt="LibBrigade Logo" />
-
           <h1>LibBrigade</h1>
         </div>
 
-        <!-- =====================================
-                 LOGIN CARD
-            ====================================== -->
-
         <section class="login-card">
-          <!-- Lock Icon -->
-
-          <!-- <div class="login-icon">🔒</div> -->
-
-          <!-- Heading -->
-
           <div class="login-heading">
             <h2>Login to Your Account</h2>
 
             <p>Use your official university email and password</p>
           </div>
 
-          <!-- Login Message -->
 
           <div id="loginMessage" class="login-message"></div>
 
-          <!-- =================================
-                     LOGIN FORM
-                ================================== -->
-
           <form id="loginForm" class="login-form" novalidate>
-            <!-- EMAIL -->
-
             <div class="form-group">
               <label for="email"> Official Email ID </label>
 
@@ -67,8 +46,6 @@
 
               <p id="emailError" class="form-error"></p>
             </div>
-
-            <!-- PASSWORD -->
 
             <div class="form-group">
               <label for="password"> Password </label>
@@ -98,7 +75,6 @@
               <p id="passwordError" class="form-error"></p>
             </div>
 
-            <!-- FORGOT PASSWORD -->
 
             <div class="form-options">
               <a href="#" id="forgotPassword" class="forgot-password">
@@ -106,7 +82,6 @@
               </a>
             </div>
 
-            <!-- LOGIN BUTTON -->
 
             <button type="submit" id="loginButton" class="login-button">
               <span> ⇥ </span>
@@ -115,17 +90,9 @@
             </button>
           </form>
 
-          <!-- =================================
-                     ACCESS DIVIDER
-                ================================== -->
-
           <div class="access-divider">
             <span> 🛡 Official Access Only </span>
           </div>
-
-          <!-- =================================
-                     ACCESS NOTICE
-                ================================== -->
 
           <div class="access-notice">
             <div class="notice-icon">ⓘ</div>
@@ -143,24 +110,12 @@
       </div>
     </main>
 
-    <!-- =========================================
-         FOOTER
-    ========================================== -->
 
     <footer class="login-footer">
       © 2026 LibBrigade. All rights reserved.
     </footer>
 
-    <!-- =========================================
-         DATA
-    ========================================== -->
-
     <script src="../../data/users.js"></script>
-
-    <!-- =========================================
-         AUTHENTICATION LOGIC
-    ========================================== -->
-
     <script src="../../js/common/auth.js"></script>
   </body>
 </html>
