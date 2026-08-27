@@ -40,9 +40,7 @@ function loadData(storageKey, defaultData) {
 // ============================================================
 
 let libraryBooks = loadData("libbrigade_books", books);
-
 let libraryTransactions = loadData("libbrigade_transactions", transactions);
-
 let libraryActivities = loadData("libbrigade_activities", activities);
 
 // Keep library dates in the local calendar. ISO date strings are parsed as UTC
@@ -115,7 +113,7 @@ function createSession() {
       new Date().toISOString(),
     );
   }
-}
+} 
 
 function updateSessionInfo() {
   const sessionInfo = document.getElementById("sessionInfo");
@@ -141,51 +139,35 @@ function updateSessionInfo() {
 function addActivity(userId, action, bookId) {
   const newActivity = {
     id: "ACT" + Date.now(),
-
     userId: userId || "L001",
-
     action: action,
-
     bookId: bookId || null,
-
     timestamp: new Date().toISOString(),
-
     performedBy: "L001",
   };
 
   libraryActivities.unshift(newActivity);
-
   libraryActivities = libraryActivities.slice(0, 10);
-
   saveActivities();
-
   renderActivities();
 }
 
 function renderActivities() {
   const activityList = document.getElementById("activityList");
-
   if (!activityList) {
     return;
   }
-
   activityList.innerHTML = "";
-
   if (libraryActivities.length === 0) {
     const li = document.createElement("li");
-
     li.textContent = "No recent activity";
-
     activityList.appendChild(li);
-
     return;
   }
 
   libraryActivities.slice(0, 10).forEach(function (activity) {
     const li = document.createElement("li");
-
     const date = new Date(activity.timestamp);
-
     const user = users.find(function (user) {
       return user.id === activity.userId;
     });
@@ -193,25 +175,19 @@ function renderActivities() {
     const book = libraryBooks.find(function (book) {
       return String(book.id) === String(activity.bookId);
     });
-
     let text = activity.action;
-
     if (user) {
       text = user.name + " - " + text;
     }
-
     if (book) {
       text += ' "' + book.title + '"';
     }
-
     text += " (" + date.toLocaleString() + ")";
-
     li.textContent = text;
 
     activityList.appendChild(li);
   });
 }
-
 
 function renderTransactions() {
   const transactionList = document.getElementById("transactionList");
@@ -319,15 +295,10 @@ function updateOverdueTransactions() {
 
 function updateDashboard() {
   updateOverdueTransactions();
-
   // Total UNIQUE books
-
   const totalBooks = libraryBooks.length;
-
   // Available copies
-
   let availableCopies = 0;
-
   libraryBooks.forEach(function (book) {
     availableCopies += Number(book.availableCopies) || 0;
   });
@@ -335,7 +306,6 @@ function updateDashboard() {
   // Total physical copies
 
   let totalCopies = 0;
-
   libraryBooks.forEach(function (book) {
     totalCopies += Number(book.totalCopies) || 0;
   });
@@ -345,23 +315,17 @@ function updateDashboard() {
   const issuedCopies = Math.max(totalCopies - availableCopies, 0);
 
   // Overdue transactions
-
   const overdueBooks = libraryTransactions.filter(function (transaction) {
     return transaction.status === "overdue";
   }).length;
 
   const totalElement = document.getElementById("totalBooks");
-
   const availableElement = document.getElementById("availableBooks");
-
   const issuedElement = document.getElementById("issuedBooks");
-
   const overdueElement = document.getElementById("overdueBooks");
-
   if (totalElement) {
     totalElement.textContent = totalBooks;
   }
-
   if (availableElement) {
     availableElement.textContent = availableCopies;
   }
@@ -383,43 +347,30 @@ function updateDashboard() {
 
 function updateAnalytics() {
   let totalCopies = 0;
-
   let availableCopies = 0;
-
   libraryBooks.forEach(function (book) {
     totalCopies += Number(book.totalCopies) || 0;
-
     availableCopies += Number(book.availableCopies) || 0;
   });
-
   const issuedCopies = Math.max(totalCopies - availableCopies, 0);
-
   const availableNumber = document.getElementById("analyticsAvailable");
-
   const issuedNumber = document.getElementById("analyticsIssued");
-
   if (availableNumber) {
     availableNumber.textContent = availableCopies;
   }
-
   if (issuedNumber) {
     issuedNumber.textContent = issuedCopies;
   }
-
   const availableBar = document.getElementById("availableBar");
-
   const issuedBar = document.getElementById("issuedBar");
-
   if (totalCopies > 0) {
     if (availableBar) {
       availableBar.style.width = (availableCopies / totalCopies) * 100 + "%";
     }
-
     if (issuedBar) {
       issuedBar.style.width = (issuedCopies / totalCopies) * 100 + "%";
     }
   }
-
   renderCategoryAnalytics();
 }
 
@@ -429,56 +380,37 @@ function updateAnalytics() {
 
 function renderCategoryAnalytics() {
   const container = document.getElementById("categoryAnalytics");
-
   if (!container) {
     return;
   }
-
   container.innerHTML = "";
-
   const categoryCounts = {};
 
   libraryBooks.forEach(function (book) {
     const category = book.category || "Other";
-
     const copies = Number(book.totalCopies) || 0;
-
     if (categoryCounts[category] === undefined) {
       categoryCounts[category] = 0;
     }
-
     categoryCounts[category] += copies;
   });
-
   const entries = Object.entries(categoryCounts);
-
   if (entries.length === 0) {
     container.innerHTML = "<p>No category data available.</p>";
-
     return;
   }
-
   let totalCopies = 0;
-
   entries.forEach(function (entry) {
     totalCopies += entry[1];
   });
-
   entries.forEach(function (entry) {
     const category = entry[0];
-
     const count = entry[1];
-
     const percentage = totalCopies > 0 ? (count / totalCopies) * 100 : 0;
-
     const item = document.createElement("div");
-
     item.className = "category-item";
-
     item.innerHTML = `
-
                 <div class="category-header">
-
                     <span>
                         ${category}
                     </span>
@@ -503,10 +435,6 @@ function renderCategoryAnalytics() {
     container.appendChild(item);
   });
 }
-
-// ============================================================
-// 10. RENDER BOOKS
-// ============================================================
 
 // 10. RENDER BOOKS
 // ============================================================
@@ -704,23 +632,14 @@ function setupBookButtons() {
 
 function addBook(event) {
   event.preventDefault();
-
   const title = document.getElementById("bookTitle").value.trim();
-
   const author = document.getElementById("bookAuthor").value.trim();
-
   const category = document.getElementById("bookCategory").value;
-
   const isbn = document.getElementById("bookISBN").value.trim();
-
   const copies = Number(document.getElementById("bookCopies").value);
-
   const rack = document.getElementById("bookRack").value.trim();
-
   const shelf = document.getElementById("bookShelf").value.trim();
-
   const message = document.getElementById("formMessage");
-
   if (
     !title ||
     !author ||
@@ -769,37 +688,21 @@ function addBook(event) {
 
   const newBook = {
     id: newId,
-
     title: title,
-
     author: author,
-
     isbn: isbn,
-
     category: category,
-
     year: new Date().getFullYear(),
-
     publisher: "",
-
     description: "",
-
     shelf: shelf,
-
     rack: rack,
-
     floor: 1,
-
     totalCopies: copies,
-
     availableCopies: copies,
-
     rating: 0,
-
     popularity: 0,
-
     status: "available",
-
     cover: "",
   };
 
@@ -830,37 +733,23 @@ function editBook(id) {
   const book = libraryBooks.find(function (item) {
     return String(item.id) === String(id);
   });
-
   if (!book) {
     return;
   }
-
   const section = document.getElementById("editSection");
-
   if (!section) {
     alert("Edit section not found.");
-
     return;
   }
-
   section.style.display = "block";
-
   document.getElementById("editBookId").value = book.id;
-
   document.getElementById("editBookTitle").value = book.title;
-
   document.getElementById("editBookAuthor").value = book.author;
-
   document.getElementById("editBookCategory").value = book.category;
-
   document.getElementById("editBookISBN").value = book.isbn;
-
   document.getElementById("editBookCopies").value = book.totalCopies;
-
   document.getElementById("editBookRack").value = book.rack;
-
   document.getElementById("editBookShelf").value = book.shelf;
-
   section.scrollIntoView({
     behavior: "smooth",
     block: "start",
@@ -885,7 +774,6 @@ function saveEditedBook(event) {
   }
 
   const newTotal = Number(document.getElementById("editBookCopies").value);
-
   const issuedCopies = Number(book.totalCopies) - Number(book.availableCopies);
 
   if (newTotal < issuedCopies) {
@@ -893,43 +781,25 @@ function saveEditedBook(event) {
 
     return;
   }
-
   book.title = document.getElementById("editBookTitle").value.trim();
-
   book.author = document.getElementById("editBookAuthor").value.trim();
-
   book.category = document.getElementById("editBookCategory").value;
-
   book.isbn = document.getElementById("editBookISBN").value.trim();
-
   book.totalCopies = newTotal;
-
   book.availableCopies = newTotal - issuedCopies;
-
   book.rack = document.getElementById("editBookRack").value.trim();
-
   book.shelf = document.getElementById("editBookShelf").value.trim();
-
   book.status = book.availableCopies > 0 ? "available" : "unavailable";
-
   saveBooks();
-
   addActivity("L001", "Updated Book", book.id);
-
   renderBooks();
-
   updateDashboard();
-
   updateIssueBookOptions();
-
   const section = document.getElementById("editSection");
-
   if (section) {
     section.style.display = "none";
   }
-
   const message = document.getElementById("editMessage");
-
   if (message) {
     message.textContent = "Book updated successfully.";
   }
@@ -943,35 +813,24 @@ function deleteBook(id) {
   const book = libraryBooks.find(function (item) {
     return String(item.id) === String(id);
   });
-
   if (!book) {
     return;
   }
-
   const issuedCopies = Number(book.totalCopies) - Number(book.availableCopies);
-
   if (issuedCopies > 0) {
     alert("This book cannot be deleted because copies are currently issued.");
-
     return;
   }
-
   if (!confirm(`Are you sure you want to delete "${book.title}"?`)) {
     return;
   }
-
   libraryBooks = libraryBooks.filter(function (item) {
     return String(item.id) !== String(id);
   });
-
   saveBooks();
-
   addActivity("L001", "Deleted Book", book.id);
-
   renderBooks();
-
   updateDashboard();
-
   updateIssueBookOptions();
 }
 
@@ -987,7 +846,6 @@ function updateStudentOptions() {
   }
 
   select.innerHTML = `
-
         <option value="">
             Select Student
         </option>
@@ -1000,11 +858,8 @@ function updateStudentOptions() {
 
   students.forEach(function (student) {
     const option = document.createElement("option");
-
     option.value = student.id;
-
     option.textContent = student.name + " (" + student.studentId + ")";
-
     select.appendChild(option);
   });
 }
@@ -1031,11 +886,8 @@ function updateIssueBookOptions() {
   libraryBooks.forEach(function (book) {
     if (Number(book.availableCopies) > 0) {
       const option = document.createElement("option");
-
       option.value = book.id;
-
       option.textContent = book.title + " - Available: " + book.availableCopies;
-
       select.appendChild(option);
     }
   });
@@ -1047,22 +899,16 @@ function updateIssueBookOptions() {
 
 function issueBook(event) {
   event.preventDefault();
-
   const studentSelect = document.getElementById("studentSelect");
-
   const bookSelect = document.getElementById("issueBookSelect");
-
   const message = document.getElementById("issueMessage");
-
   const studentId = studentSelect.value;
-
   const bookId = bookSelect.value;
 
   if (!studentId || !bookId) {
     if (message) {
       message.textContent = "Please select a student and a book.";
     }
-
     return;
   }
 
@@ -1082,58 +928,36 @@ function issueBook(event) {
     if (message) {
       message.textContent = "This book is not available.";
     }
-
     return;
   }
 
   book.availableCopies--;
-
   book.status = book.availableCopies > 0 ? "available" : "unavailable";
-
   const issueDate = new Date();
-
   const dueDate = new Date();
-
   dueDate.setDate(dueDate.getDate() + 14);
-
   const newTransaction = {
     id: "T" + String(libraryTransactions.length + 1).padStart(3, "0"),
-
     userId: student.id,
-
     bookId: book.id,
-
     issueDate: getLocalDateString(issueDate),
-
     dueDate: getLocalDateString(dueDate),
-
     returnDate: null,
-
     status: "issued",
-
     fine: 0,
   };
 
   libraryTransactions.push(newTransaction);
-
   saveBooks();
-
   saveTransactions();
-
   addActivity(student.id, "Borrowed Book", book.id);
-
   if (message) {
     message.textContent = `"${book.title}" issued successfully.`;
   }
-
   document.getElementById("issueBookForm").reset();
-
   renderBooks();
-
   updateDashboard();
-
   updateIssueBookOptions();
-
   updateReturnBookOptions();
   renderTransactions();
 }
@@ -1160,9 +984,7 @@ function updateReturnBookOptions() {
   libraryTransactions.forEach(function (transaction) {
     if (transaction.status === "issued" || transaction.status === "overdue") {
       const option = document.createElement("option");
-
       option.value = transaction.id;
-
       const student = users.find(function (user) {
         return user.id === transaction.userId;
       });
@@ -1175,7 +997,6 @@ function updateReturnBookOptions() {
         (student ? student.name : transaction.userId) +
         " - " +
         (book ? book.title : transaction.bookId);
-
       select.appendChild(option);
     }
   });
@@ -1187,11 +1008,8 @@ function updateReturnBookOptions() {
 
 function returnBook(event) {
   event.preventDefault();
-
   const select = document.getElementById("returnTransactionSelect");
-
   const message = document.getElementById("returnMessage");
-
   const transactionId = select.value;
 
   if (!transactionId) {
@@ -1219,41 +1037,27 @@ function returnBook(event) {
   }
 
   const returnDate = new Date();
-
   const fine = calculateFine(transaction.dueDate, returnDate);
-
   book.availableCopies = Math.min(
     Number(book.availableCopies) + 1,
-
     Number(book.totalCopies),
   );
 
   book.status = book.availableCopies > 0 ? "available" : "unavailable";
-
   transaction.returnDate = getLocalDateString(returnDate);
-
   transaction.fine = fine;
-
   transaction.status = "returned";
-
   saveBooks();
-
   saveTransactions();
-
   addActivity(transaction.userId, "Returned Book", transaction.bookId);
 
   if (message) {
     message.textContent = `"${book.title}" returned successfully. Fine: ₹${fine}`;
   }
-
   document.getElementById("returnBookForm").reset();
-
   renderBooks();
-
   updateDashboard();
-
   updateIssueBookOptions();
-
   updateReturnBookOptions();
   renderTransactions();
 }
@@ -1264,11 +1068,8 @@ function returnBook(event) {
 
 function setupSearchEvents() {
   const searchInput = document.getElementById("searchInput");
-
   const categoryFilter = document.getElementById("categoryFilter");
-
   const statusFilter = document.getElementById("statusFilter");
-
   const sortBooks = document.getElementById("sortBooks");
 
   if (searchInput) {
@@ -1301,11 +1102,8 @@ function setupViewBooksButton() {
 
   button.addEventListener("click", function () {
     const searchInput = document.getElementById("searchInput");
-
     const categoryFilter = document.getElementById("categoryFilter");
-
     const statusFilter = document.getElementById("statusFilter");
-
     const sortBooks = document.getElementById("sortBooks");
 
     if (searchInput) {
@@ -1334,9 +1132,7 @@ function setupViewBooksButton() {
 
 function setupQuickActions() {
   const addButton = document.getElementById("addBookBtn");
-
   const issueButton = document.getElementById("issueBookBtn");
-
   const returnButton = document.getElementById("returnBookBtn");
 
   if (addButton) {
@@ -1382,11 +1178,8 @@ function setupQuickActions() {
 
 async function findBookByISBN() {
   const isbnInput = document.getElementById("bookISBN");
-
   const titleInput = document.getElementById("bookTitle");
-
   const authorInput = document.getElementById("bookAuthor");
-
   const message = document.getElementById("apiMessage");
 
   if (!isbnInput) {
@@ -1436,7 +1229,6 @@ async function findBookByISBN() {
     if (message) {
       message.textContent = "Book found in library database.";
     }
-
     return;
   }
 
@@ -1451,7 +1243,6 @@ async function findBookByISBN() {
 
   try {
     const response = await fetch(`https://openlibrary.org/isbn/${isbn}.json`);
-
     if (!response.ok) {
       throw new Error("Book not found.");
     }
