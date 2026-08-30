@@ -1173,6 +1173,7 @@ function setupQuickActions() {
 }
 
 // ============================================================
+// ============================================================
 // 24. ISBN LOOKUP
 // ============================================================
 
@@ -1186,26 +1187,19 @@ async function findBookByISBN() {
     return;
   }
 
-  // --------------------------------------------------------
-  // CLEAN ISBN
-  // --------------------------------------------------------
-
   const isbn = isbnInput.value.trim().replace(/[-\s]/g, "");
 
   if (!isbn) {
     if (message) {
       message.textContent = "Please enter an ISBN.";
     }
-
     return;
   }
 
-  // ========================================================
-  // STEP 1
-  // SEARCH OUR OWN LIBRARY DATA FIRST
-  // ========================================================
+  // CHECK LOCAL DATABASE FIRST
 
   const localBook = libraryBooks.find(function (book) {
+
     const bookISBN = String(book.isbn || "")
       .trim()
       .replace(/[-\s]/g, "");
@@ -1213,11 +1207,8 @@ async function findBookByISBN() {
     return bookISBN === isbn;
   });
 
-  // --------------------------------------------------------
-  // FOUND IN books.js / LOCAL STORAGE
-  // --------------------------------------------------------
-
   if (localBook) {
+
     if (titleInput) {
       titleInput.value = localBook.title || "";
     }
@@ -1227,62 +1218,72 @@ async function findBookByISBN() {
     }
 
     if (message) {
-      message.textContent = "Book found in library database.";
+      message.textContent = "Book already exists in library.";
     }
+
     return;
   }
 
-  // ========================================================
-  // STEP 2
   // SEARCH OPENLIBRARY
-  // ========================================================
 
   if (message) {
     message.textContent = "Searching online book database...";
   }
 
   try {
-    const response = await fetch(`https://openlibrary.org/isbn/${isbn}.json`);
+
+    const response = await fetch(
+      `https://openlibrary.org/isbn/${isbn}.json`
+    );
+
     if (!response.ok) {
       throw new Error("Book not found.");
     }
 
     const data = await response.json();
 
-    // ----------------------------------------------------
     // TITLE
-    // ----------------------------------------------------
 
     if (titleInput) {
       titleInput.value = data.title || "";
     }
 
-    // ----------------------------------------------------
     // AUTHOR
-    // ----------------------------------------------------
 
-    if (authorInput && data.authors && data.authors.length > 0) {
+    if (
+      authorInput &&
+      data.authors &&
+      data.authors.length > 0
+    ) {
+
       const authorKey = data.authors[0].key;
 
       const authorResponse = await fetch(
-        `https://openlibrary.org${authorKey}.json`,
+        `https://openlibrary.org${authorKey}.json`
       );
 
       if (authorResponse.ok) {
+
         const authorData = await authorResponse.json();
 
-        authorInput.value = authorData.name || "";
+        if (authorData.name) {
+          authorInput.value = authorData.name;
+        }
       }
     }
 
     if (message) {
-      message.textContent = "Book details fetched successfully.";
+      message.textContent =
+        "Book details fetched successfully.";
     }
+
   } catch (error) {
+
     console.error("ISBN lookup error:", error);
 
     if (message) {
-      message.textContent = "Book not found in library or online database.";
+      message.textContent =
+        "Book not found in library or online database.";
     }
   }
 }
@@ -1295,7 +1296,6 @@ function setupEventListeners() {
   // ADD BOOK
 
   const addForm = document.getElementById("addBookForm");
-
   if (addForm) {
     addForm.addEventListener("submit", addBook);
   }
@@ -1303,7 +1303,6 @@ function setupEventListeners() {
   // EDIT BOOK
 
   const editForm = document.getElementById("editBookForm");
-
   if (editForm) {
     editForm.addEventListener("submit", saveEditedBook);
   }
@@ -1311,7 +1310,6 @@ function setupEventListeners() {
   // ISSUE BOOK
 
   const issueForm = document.getElementById("issueBookForm");
-
   if (issueForm) {
     issueForm.addEventListener("submit", issueBook);
   }
@@ -1319,7 +1317,6 @@ function setupEventListeners() {
   // RETURN BOOK
 
   const returnForm = document.getElementById("returnBookForm");
-
   if (returnForm) {
     returnForm.addEventListener("submit", returnBook);
   }
@@ -1387,7 +1384,6 @@ document.addEventListener("DOMContentLoaded", initializeDashboard);
 
 document.addEventListener("DOMContentLoaded", function () {
   const topProfile = document.getElementById("topProfile");
-
   const logoutOption = document.getElementById("logoutOption");
 
   // --------------------------------------------------------
@@ -1398,7 +1394,6 @@ document.addEventListener("DOMContentLoaded", function () {
   if (topProfile && logoutOption) {
     topProfile.addEventListener("click", function (event) {
       event.stopPropagation();
-
       topProfile.classList.toggle("open");
     });
 
@@ -1416,9 +1411,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // Clear other possible login data
 
       localStorage.removeItem("currentUser");
-
       localStorage.removeItem("loggedInUser");
-
       localStorage.removeItem("librarianSession");
 
       // Close profile menu
@@ -1429,12 +1422,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
       window.location.href = "../index.html";
     });
-
     // ----------------------------------------------------
     // CLICK ANYWHERE OUTSIDE
     // HIDE LOGOUT
     // ----------------------------------------------------
-
     document.addEventListener("click", function () {
       topProfile.classList.remove("open");
     });
