@@ -60,7 +60,10 @@ loginForm.addEventListener("submit", function (event) {
     showError(emailError, "Please enter your official email ID.");
     valid = false;
   } else if (!validateEmail(email)) {
-    showError(emailError, "Please use your official @libbrigade.edu email.");
+    showError(
+      emailError,
+      "Please use your official @libbrigade.edu email.",
+    );
     valid = false;
   }
 
@@ -102,7 +105,7 @@ loginForm.addEventListener("submit", function (event) {
     if (user.role === "student") {
       window.location.href = "../student/home.html";
     } else if (user.role === "librarian") {
-      window.location.href = "../librarian/dashboard.html";
+      window.location.href = "../librarian.html";
     } else if (user.role === "admin") {
       window.location.href = "../admin/dashboard.html";
     } else {
