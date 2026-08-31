@@ -3347,3 +3347,12 @@ renderStudents();
 renderLibrarians();
 renderBooks();
 renderTransactions();
+function toggleLogout() {
+    const logoutMenu = document.getElementById("logoutMenu");
+
+    if (logoutMenu.style.display === "block") {
+        logoutMenu.style.display = "none";
+    } else {
+        logoutMenu.style.display = "block";
+    }
+}

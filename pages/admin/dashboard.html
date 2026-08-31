@@ -235,8 +235,26 @@
                 <div class="topbar-actions">
 
                     <!-- PROFILE -->
+                     <div class="admin-profile">
 
-                    <div class="profile">
+    <button class="admin-btn" onclick="toggleLogout()">
+        <div class="admin-avatar">AD</div>
+
+        <div class="admin-info">
+            <span>Admin</span>
+            <small>Administrator</small>
+        </div>
+    </button>
+
+    <div id="logoutMenu" class="logout-menu">
+        <button onclick="window.location.href='../../index.html'">
+            Logout
+        </button>
+    </div>
+
+</div>
+
+                    <!-- <div class="profile">
 
                         <div class="profile-avatar">
                             AD
@@ -245,7 +263,13 @@
                         <div class="profile-text">
 
                             <strong>
-                                Admin
+
+                                <a href="../../index.html" class="admin-name">
+    Admin
+</a>
+<a href="../../index.html" class="admin-name">
+    Admin
+</a>
                             </strong>
 
                             <span>
@@ -254,20 +278,19 @@
 
                         </div>
 
-                    </div>
+                    </div> -->
 
 
                     <!-- LOGOUT -->
 
-                    <button
-                        id="logoutBtn"
-                        class="icon-button"
-                        type="button"
-                        title="Logout">
-
-                        ↪
-
-                    </button>
+                   <!-- <button
+    onclick="window.location.href='../auth/login.html'"
+    id="logoutBtn"
+    class="icon-button"
+    type="button"
+    title="Logout">
+    ↪
+</button> -->
 
                 </div>
 
