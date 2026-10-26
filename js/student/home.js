@@ -1605,7 +1605,7 @@ function getBotResponse(question) {
     q.includes("profile") ||
     q.includes("account") ||
     q.includes("student id")
-  ) {
+  ) { 
     return `
 
             You can see your student ID,
