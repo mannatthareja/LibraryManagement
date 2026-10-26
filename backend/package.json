@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "check": "node --check app.js && node --check config/db.js && node --check controllers/authController.js && node --check middleware/authMiddleware.js && node --check models/User.js && node --check routes/authRoutes.js && node --check scripts/createTestAdmin.js && node --check server.js",
+    "check": "node --check app.js && node --check config/db.js && node --check controllers/authController.js && node --check middleware/authMiddleware.js && node --check models/User.js && node --check routes/authRoutes.js && node --check scripts/createTestAdmin.js && node --check test/authMiddleware.test.js && node --check test/authRoutes.test.js && node --check server.js",
     "test": "node --test"
   },
   "dependencies": {
