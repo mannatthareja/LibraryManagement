@@ -1261,8 +1261,24 @@
 
     <script src="../../data/wishlist.js"></script>
 
-    <script src="../../js/admin/dashboard.js"></script>
+    <script src="../../data/users.js"></script>
+<script src="../../js/common/auth.js"></script>
+<script>
+    const currentUser = getCurrentUser();
 
+    if (!currentUser) {
+        window.location.replace("../auth/login.html");
+    } else if (currentUser.role !== "admin") {
+        if (currentUser.role === "student") {
+            window.location.replace("../student/home.html");
+        } else if (currentUser.role === "librarian") {
+            window.location.replace("../librarian.html");
+        } else {
+            window.location.replace("../auth/login.html");
+        }
+    }
+</script>
+<script src="../../js/admin/dashboard.js"></script>
 </body>
 
 </html>
