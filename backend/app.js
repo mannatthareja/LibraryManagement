@@ -1,6 +1,12 @@
 const express = require("express");
 const cors = require("cors");
+
 const authRoutes = require("./routes/authRoutes");
+const createBooksRouter = require("./routes/books");
+const {
+  authenticateToken,
+  requireRole,
+} = require("./middleware/authMiddleware");
 
 const app = express();
 
@@ -9,6 +15,7 @@ const allowedOrigins = (process.env.FRONTEND_ORIGIN || "http://localhost:5500")
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+// Request logging
 app.use((req, res, next) => {
   const startedAt = Date.now();
 
@@ -21,27 +28,47 @@ app.use((req, res, next) => {
   next();
 });
 
+// Middleware
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
+// Health check
 app.get("/api/health", (req, res) => {
-  res.json({ status: "ok", message: "LibBrigade API is running." });
+  res.json({
+    status: "ok",
+    message: "LibBrigade API is running.",
+  });
 });
 
+// Authentication routes
 app.use("/api/auth", authRoutes);
 
+// Books routes
+app.use(
+  "/api/books",
+  createBooksRouter({
+    authenticate: authenticateToken,
+    authorizeAdmin: requireRole("admin"),
+  }),
+);
+
+// Not found handler
 app.use((req, res) => {
   res.status(404).json({ error: "Route not found." });
 });
 
+// Error handler
 app.use((err, req, res, next) => {
   if (res.headersSent) {
     return next(err);
   }
 
   const status = Number.isInteger(err.status) ? err.status : 500;
+
   const message =
-    status >= 500 ? "Internal server error." : err.message || "Request failed.";
+    status >= 500
+      ? "Internal server error."
+      : err.message || "Request failed.";
 
   console.error(err);
   res.status(status).json({ error: message });
