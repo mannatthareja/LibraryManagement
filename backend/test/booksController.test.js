@@ -46,15 +46,68 @@ test("book creation accepts integer totalCopies and initializes availability", a
 
   try {
     const response = await invoke(controller.createBook, {
-      body: validBook({ totalCopies: "4" }),
+      body: validBook({ title: "Clean Code", totalCopies: "4" }),
     });
     assert.equal(response.statusCode, 201);
     assert.equal(saved.totalCopies, 4);
     assert.equal(saved.availableCopies, 4);
+    assert.equal(saved.coverImage, "assets/images/books/cleancode.jpg");
     assert.equal(response.body.item.availableCopies, 4);
   } finally {
     Book.create = originalCreate;
   }
+});
+
+test("book creation maps known titles to local covers and leaves unknown titles unmapped", async () => {
+  const originalCreate = Book.create;
+  const saved = [];
+  Book.create = async (payload) => {
+    saved.push(payload);
+    return payload;
+  };
+  try {
+    await invoke(controller.createBook, {
+      body: validBook({ title: "Clean Code" }),
+    });
+    await invoke(controller.createBook, {
+      body: validBook({
+        title: "Unknown Book",
+        isbn: "9780000000002",
+      }),
+    });
+    assert.equal(saved[0].coverImage, "assets/images/books/cleancode.jpg");
+    assert.equal(saved[1].coverImage, null);
+  } finally {
+    Book.create = originalCreate;
+  }
+});
+
+test("book creation accepts an explicitly selected existing cover path", async () => {
+  const originalCreate = Book.create;
+  let saved;
+  Book.create = async (payload) => {
+    saved = payload;
+    return payload;
+  };
+  try {
+    const response = await invoke(controller.createBook, {
+      body: validBook({
+        coverImage: "assets/images/books/python-crash-course.jpg",
+      }),
+    });
+    assert.equal(response.statusCode, 201);
+    assert.equal(saved.coverImage, "assets/images/books/python-crash-course.jpg");
+  } finally {
+    Book.create = originalCreate;
+  }
+});
+
+test("book creation rejects cover paths outside the local books asset folder", async () => {
+  const response = await invoke(controller.createBook, {
+    body: validBook({ coverImage: "../private/image.jpg" }),
+  });
+  assert.equal(response.statusCode, 400);
+  assert.match(response.body.error, /coverImage must refer to an existing book cover asset/);
 });
 
 test("book creation rejects decimal and negative totalCopies", async () => {
@@ -118,6 +171,106 @@ test("book totalCopies update preserves issued copies and never exceeds total", 
     assert.equal(update.$inc.availableCopies, 2);
     assert.equal(issuedAfter, issuedBefore);
     assert.ok(nextAvailable <= nextTotal);
+  } finally {
+    Book.findById = originalFindById;
+    Book.findOneAndUpdate = originalFindOneAndUpdate;
+  }
+});
+
+test("changing a book title updates only its mapped cover path", async () => {
+  const originalFindById = Book.findById;
+  const originalFindOneAndUpdate = Book.findOneAndUpdate;
+  const bookId = new mongoose.Types.ObjectId();
+  let update;
+  Book.findById = async () => ({
+    _id: bookId,
+    totalCopies: 2,
+    availableCopies: 2,
+  });
+  Book.findOneAndUpdate = async (_filter, changes) => {
+    update = changes;
+    return {
+      _id: bookId,
+      coverImage: "assets/images/books/cleancode.jpg",
+      ...changes.$set,
+    };
+  };
+  try {
+    const response = await invoke(controller.updateBook, {
+      params: { id: String(bookId) },
+      body: { title: "Introduction to Algorithms" },
+    });
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(update.$set, {
+      title: "Introduction to Algorithms",
+      coverImage: "assets/images/books/clrs.jpg",
+    });
+  } finally {
+    Book.findById = originalFindById;
+    Book.findOneAndUpdate = originalFindOneAndUpdate;
+  }
+});
+
+test("editing a title preserves an existing cover unless another is selected", async () => {
+  const originalFindById = Book.findById;
+  const originalFindOneAndUpdate = Book.findOneAndUpdate;
+  const bookId = new mongoose.Types.ObjectId();
+  let update;
+  Book.findById = async () => ({
+    _id: bookId,
+    title: "Clean Code",
+    coverImage: "assets/images/books/cleancode.jpg",
+    totalCopies: 2,
+    availableCopies: 2,
+  });
+  Book.findOneAndUpdate = async (_filter, changes) => {
+    update = changes;
+    return {
+      _id: bookId,
+      coverImage: "assets/images/books/cleancode.jpg",
+      ...changes.$set,
+    };
+  };
+  try {
+    const response = await invoke(controller.updateBook, {
+      params: { id: String(bookId) },
+      body: { title: "Renamed title" },
+    });
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(update.$set, { title: "Renamed title" });
+    assert.equal(
+      response.body.item.coverImage,
+      "assets/images/books/cleancode.jpg",
+    );
+  } finally {
+    Book.findById = originalFindById;
+    Book.findOneAndUpdate = originalFindOneAndUpdate;
+  }
+});
+
+test("book cover can be replaced only with an explicitly selected local asset", async () => {
+  const originalFindById = Book.findById;
+  const originalFindOneAndUpdate = Book.findOneAndUpdate;
+  const bookId = new mongoose.Types.ObjectId();
+  let update;
+  Book.findById = async () => ({
+    _id: bookId,
+    title: "Clean Code",
+    coverImage: "assets/images/books/cleancode.jpg",
+    totalCopies: 2,
+    availableCopies: 2,
+  });
+  Book.findOneAndUpdate = async (_filter, changes) => {
+    update = changes;
+    return { _id: bookId, ...changes.$set };
+  };
+  try {
+    const response = await invoke(controller.updateBook, {
+      params: { id: String(bookId) },
+      body: { coverImage: "assets/images/books/dsa.jpg" },
+    });
+    assert.equal(response.statusCode, 200);
+    assert.equal(update.$set.coverImage, "assets/images/books/dsa.jpg");
   } finally {
     Book.findById = originalFindById;
     Book.findOneAndUpdate = originalFindOneAndUpdate;

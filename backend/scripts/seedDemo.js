@@ -7,6 +7,7 @@ const mongoose = require("mongoose");
 const connectDB = require("../config/db");
 const User = require("../models/User");
 const Book = require("../models/Book");
+const { bookCoverForTitle } = require("../utils/bookCovers");
 
 const demoUsers = [
   {
@@ -57,6 +58,7 @@ const demoBooks = [
     year: 2008,
     publisher: "Prentice Hall",
     description: "A practical guide to writing readable, maintainable software.",
+    coverImage: bookCoverForTitle("Clean Code"),
     shelf: "CS-A1",
     rack: "A1-01",
     floor: 1,
@@ -71,6 +73,7 @@ const demoBooks = [
     year: 2009,
     publisher: "MIT Press",
     description: "A comprehensive textbook on the design and analysis of algorithms.",
+    coverImage: bookCoverForTitle("Introduction to Algorithms"),
     shelf: "CS-A2",
     rack: "A2-01",
     floor: 1,

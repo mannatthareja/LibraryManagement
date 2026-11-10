@@ -933,7 +933,7 @@ function renderBooks() {
 
             <tr>
 
-                <td colspan="8">
+                <td colspan="9">
 
                     <div class="empty-state">
                         No books found.
@@ -959,6 +959,10 @@ function renderBooks() {
 
                         <td>
                             ${escapeHTML(book.catalogId || book.id)}
+                        </td>
+
+                        <td>
+                            ${getApiBookCoverMarkup(book, `${book.title} cover`, "admin-book-cover")}
                         </td>
 
                         <td>
@@ -1284,7 +1288,7 @@ async function loadAdminBooks() {
     const requestId = ++adminBookRequestId;
     const tbody = document.getElementById("booksTableBody");
     const statusMessage = document.getElementById("booksApiMessage");
-    tbody.innerHTML = '<tr><td colspan="8">Loading books…</td></tr>';
+    tbody.innerHTML = '<tr>    <td colspan="9">Loading books…</td></tr>';
     tbody.setAttribute("aria-busy", "true");
     setApiStatus(statusMessage, "Loading books…");
     try {
@@ -2231,6 +2235,16 @@ function openBookForm(book = null) {
 
             </div>
 
+            <div class="form-group">
+                <label for="bookCoverImage">Cover image</label>
+                <select id="bookCoverImage">
+                    ${getApiBookCoverOptionsHtml(
+                        editing ? book.coverImage : "",
+                        editing ? "Keep current cover" : "Automatic title match",
+                    )}
+                </select>
+            </div>
+
 
             <div class="form-row">
 
@@ -2428,6 +2442,10 @@ async function saveBook(id) {
         rating: Number(document.getElementById("bookRating").value),
         popularity: Number(document.getElementById("bookPopularity").value),
     };
+    const selectedCover = document.getElementById("bookCoverImage").value;
+    if (selectedCover) {
+        payload.coverImage = selectedCover === "__clear__" ? null : selectedCover;
+    }
 
     if (!payload.title || !payload.author || !payload.isbn || !payload.category) {
         alert("Please fill all required book fields.");

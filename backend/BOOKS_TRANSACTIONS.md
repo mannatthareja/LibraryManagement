@@ -44,8 +44,17 @@ it requires a replica set or sharded cluster. A failure leaves both the request
 and inventory unchanged.
 
 Transaction records include borrower and book IDs, `issueDate`, `dueDate`,
-`returnDate`, `status`, and `fineAmount`. Book records include `totalCopies`
-and `availableCopies`; clients cannot set `availableCopies` directly.
+`returnDate`, `status`, and `fineAmount`. Book records include `totalCopies`,
+`availableCopies`, and `coverImage`; clients cannot set `availableCopies`
+directly. `coverImage` contains a relative path such as
+`assets/images/books/cleancode.jpg`, not image data. The frontend resolves it
+from the website root so it works when served at `http://localhost:5500/`.
+Known book titles are mapped to matching files in `assets/images/books/`;
+unmatched titles use the existing fallback cover.
+Book creation accepts `coverImage` only when it references one of the local
+book-cover assets. When omitted, known titles are mapped automatically.
+Updating a book preserves its current cover unless a new `coverImage` is
+explicitly supplied; setting it to `null` clears it.
 
 ## Errors
 

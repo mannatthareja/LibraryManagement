@@ -577,8 +577,16 @@ button {
 .book-cover {
     width: 100%;
     height: 190px;
-    object-fit: cover;
+    object-fit: contain;
     background: #eef3f9;
+    border-radius: 8px;
+}
+
+.book-small-cover,
+.book-details-cover {
+    object-fit: contain;
+    background: #eef3f9;
+    border-radius: 8px;
 }
 
 .book-card-body {

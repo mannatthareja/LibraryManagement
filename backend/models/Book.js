@@ -41,6 +41,7 @@ const bookSchema = new mongoose.Schema(
     rating: { type: Number, min: 0, max: 5, default: 0 },
     popularity: { type: Number, min: 0, default: 0 },
     cover: { type: String, trim: true, maxlength: 2048 },
+    coverImage: { type: String, trim: true, maxlength: 2048, default: null },
   },
   { timestamps: true, optimisticConcurrency: true },
 );

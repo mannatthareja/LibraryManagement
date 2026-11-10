@@ -1,5 +1,10 @@
 const Book = require("../models/Book");
 const Transaction = require("../models/Transaction");
+const {
+  bookCoverForTitle,
+  isValidBookCoverPath,
+  resolveBookCover,
+} = require("../utils/bookCovers");
 const { httpError, sendControllerError } = require("./httpErrors");
 
 const writableFields = [
@@ -19,6 +24,7 @@ const writableFields = [
   "rating",
   "popularity",
   "cover",
+  "coverImage",
 ];
 const sortableFields = new Set([
   "title",
@@ -118,6 +124,10 @@ async function createBook(req, res, next) {
 
     payload.totalCopies = totalCopies;
     payload.availableCopies = totalCopies;
+    payload.coverImage = resolveBookCover(
+      payload.title,
+      Object.hasOwn(payload, "coverImage") ? payload.coverImage : undefined,
+    );
 
     const book = await Book.create(payload);
 
@@ -130,7 +140,8 @@ async function createBook(req, res, next) {
 
 async function updateBook(req, res, next) {
   try {
-    const payload = pickFields(req.body || {}, writableFields);
+    const body = req.body || {};
+    const payload = pickFields(body, writableFields);
     if (Object.keys(payload).length === 0) throw httpError(400, "No supported book fields were provided.");
     if (Object.hasOwn(payload, "availableCopies")) {
       throw httpError(400, "availableCopies is managed by issue and return operations.");
@@ -138,6 +149,18 @@ async function updateBook(req, res, next) {
 
     const book = await Book.findById(req.params.id);
     if (!book) throw httpError(404, "Book not found.");
+    if (Object.hasOwn(body, "coverImage")) {
+      payload.coverImage = resolveBookCover(payload.title || book.title, body.coverImage);
+    } else if (Object.hasOwn(payload, "title") && !book.coverImage) {
+      payload.coverImage = bookCoverForTitle(payload.title);
+    }
+    if (
+      Object.hasOwn(payload, "coverImage") &&
+      payload.coverImage !== null &&
+      !isValidBookCoverPath(payload.coverImage)
+    ) {
+      throw httpError(400, "coverImage must refer to an existing book cover asset.");
+    }
 
     const filter = { _id: book._id };
     const update = { $set: payload };

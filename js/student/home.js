@@ -37,75 +37,6 @@ let studentActivities = loadData(
 saveData("wishlist", studentWishlist);
 saveData("notifications", studentNotifications);
 saveData("activity", studentActivities);
-//getting book images here
-function getBookImage(book) {
-  if (!book || !book.title) {
-    return "../../assets/images/books/cleancode.jpg";
-  }
-
-  const title = book.title.toLowerCase().trim();
-
-  if (title.includes("hands-on machine learning")) {
-    return "../../assets/images/books/hands-on-ml.jpg";
-  }
-
-  if (
-    title.includes("artificial intelligence") &&
-    title.includes("modern approach")
-  ) {
-    return "../../assets/images/books/ai-modern-approach.jpg";
-  }
-
-  if (title.includes("clean code")) {
-    return "../../assets/images/books/cleancode.jpg";
-  }
-
-  if (title.includes("introduction to algorithms") || title.includes("clrs")) {
-    return "../../assets/images/books/clrs.jpg";
-  }
-
-  if (title.includes("computer networks")) {
-    return "../../assets/images/books/computer-networks.jpg";
-  }
-
-  if (title.includes("database") || title.includes("database system")) {
-    return "../../assets/images/books/database.jpg";
-  }
-
-  if (title.includes("deep learning")) {
-    return "../../assets/images/books/deep-learning.jpg";
-  }
-
-  if (
-    title.includes("data structures") ||
-    title.includes("dsa") ||
-    title.includes("algorithm analysis")
-  ) {
-    return "../../assets/images/books/dsa.jpg";
-  }
-
-  if (title.includes("eloquent javascript")) {
-    return "../../assets/images/books/eloquent-js.jpg";
-  }
-
-  if (title.includes("javascript") && title.includes("good parts")) {
-    return "../../assets/images/books/javascript-good-parts.jpg";
-  }
-
-  if (
-    title.includes("operating system") ||
-    title.includes("operating system concepts")
-  ) {
-    return "../../assets/images/books/os.jpg";
-  }
-
-  if (title.includes("python crash course")) {
-    return "../../assets/images/books/python-crash-course.jpg";
-  }
-
-  return "../../assets/images/books/cleancode.jpg";
-}
-
 function getLoggedInStudent() {
   return getCurrentUser();
 }
@@ -389,11 +320,7 @@ function renderDashboardBooks() {
       return `
                 <div class="current-book">
 
-                    <img
-    src="${getBookImage(book)}"
-    class="book-small-cover"
-    alt="${escapeApiHtml(book.title)}"
->
+                    ${getApiBookCoverMarkup(book, book.title, "book-small-cover")}
 
                     <div class="current-book-info">
 
@@ -435,11 +362,7 @@ function createBookCard(book) {
   return `
         <div class="book-card">
 
-            <img
-    src="${getBookImage(book)}"
-    alt="${escapeApiHtml(book.title)}"
-    class="book-cover"
->
+            ${getApiBookCoverMarkup(book, book.title, "book-cover")}
 
             <div class="book-card-body">
 
@@ -838,11 +761,7 @@ async function showBookDetails(bookId) {
 
         <div class="book-details-summary">
 
-            <img
-    src="${getBookImage(book)}"
-    alt="${escapeApiHtml(book.title)}"
-    class="book-details-cover"
->
+            ${getApiBookCoverMarkup(book, book.title, "book-details-cover")}
 
             <div>
 

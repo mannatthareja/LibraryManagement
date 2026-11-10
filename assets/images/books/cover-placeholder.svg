@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420" role="img" aria-labelledby="title">
+  <title id="title">Book cover unavailable</title>
+  <rect width="300" height="420" fill="#eef3f9"/>
+  <rect x="76" y="92" width="148" height="194" rx="8" fill="#d8e2ef"/>
+  <path d="M104 130h92M104 154h92M104 178h66" fill="none" stroke="#8195ae" stroke-linecap="round" stroke-width="8"/>
+  <path d="M150 224a24 24 0 1 0 0 48 24 24 0 0 0 0-48Zm0 12v13m0 9v1" fill="none" stroke="#8195ae" stroke-linecap="round" stroke-width="6"/>
+  <text x="150" y="332" fill="#52667f" font-family="Arial, sans-serif" font-size="16" text-anchor="middle">Cover unavailable</text>
+</svg>

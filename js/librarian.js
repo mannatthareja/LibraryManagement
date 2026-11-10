@@ -446,11 +446,7 @@ function renderBooks() {
 
         <div class="book-cover-container">
 
-          <img
-            src="${escapeApiHtml(book.cover || "")}"
-            alt="${escapeApiHtml(book.title)} cover"
-            class="book-cover"
-          >
+          ${getApiBookCoverMarkup(book, `${book.title} cover`, "book-cover")}
 
         </div>
 
@@ -521,6 +517,14 @@ function addBook(event) {
   createApiBook({
     title, author, isbn, category, year: new Date().getFullYear(),
     rack, shelf, totalCopies: copies,
+    ...(document.getElementById("bookCoverImage").value
+      ? {
+          coverImage:
+            document.getElementById("bookCoverImage").value === "__clear__"
+              ? null
+              : document.getElementById("bookCoverImage").value,
+        }
+      : {}),
   }).then(async function () {
     setApiStatus(message, "Book added successfully.", "success");
     form.reset();
@@ -557,6 +561,7 @@ function editBook(id) {
   document.getElementById("editBookCopies").value = book.totalCopies;
   document.getElementById("editBookRack").value = book.rack;
   document.getElementById("editBookShelf").value = book.shelf;
+  document.getElementById("editBookCoverImage").value = "";
   section.scrollIntoView({
     behavior: "smooth",
     block: "start",
@@ -594,7 +599,7 @@ async function saveEditedBook(event) {
   if (button.disabled) return;
   button.disabled = true;
   try {
-    await updateApiBook(id, {
+    const payload = {
       title: document.getElementById("editBookTitle").value.trim(),
       author: document.getElementById("editBookAuthor").value.trim(),
       category: document.getElementById("editBookCategory").value,
@@ -602,7 +607,12 @@ async function saveEditedBook(event) {
       totalCopies: newTotal,
       rack: document.getElementById("editBookRack").value.trim(),
       shelf: document.getElementById("editBookShelf").value.trim(),
-    });
+    };
+    const selectedCover = document.getElementById("editBookCoverImage").value;
+    if (selectedCover) {
+      payload.coverImage = selectedCover === "__clear__" ? null : selectedCover;
+    }
+    await updateApiBook(id, payload);
     setApiStatus(message, "Book updated successfully.", "success");
     document.getElementById("editSection").style.display = "none";
     await loadLibrarianBooks();
@@ -1336,6 +1346,14 @@ async function initializeDashboard() {
   }
   updateStudentOptions();
   setupEventListeners();
+  const addCoverSelect = document.getElementById("bookCoverImage");
+  if (addCoverSelect) {
+    addCoverSelect.innerHTML = getApiBookCoverOptionsHtml();
+  }
+  const editCoverSelect = document.getElementById("editBookCoverImage");
+  if (editCoverSelect) {
+    editCoverSelect.innerHTML = getApiBookCoverOptionsHtml("", "Keep current cover");
+  }
   await Promise.all([
     loadLibrarianBooks(),
     loadLibrarianTransactions(),

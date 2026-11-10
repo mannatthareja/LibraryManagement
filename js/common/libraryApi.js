@@ -4,6 +4,51 @@ function normalizeBookRecord(book) {
   return record;
 }
 
+function getApiBookCoverUrl(book) {
+  const coverPath = String(book?.coverImage || "")
+    .replace(/^\/+/, "")
+    .trim();
+  const validLocalPath =
+    coverPath.startsWith("assets/images/books/") &&
+    /^[\w-]+\.(?:jpg|svg)$/.test(coverPath.slice("assets/images/books/".length));
+  const path = validLocalPath
+    ? coverPath
+    : "assets/images/books/cover-placeholder.svg";
+  return new URL(`/${path}`, window.location.origin).href;
+}
+
+function getApiBookCoverMarkup(book, altText, className) {
+  const source = escapeApiHtml(getApiBookCoverUrl(book));
+  const fallback = escapeApiHtml(
+    new URL("/assets/images/books/cover-placeholder.svg", window.location.origin).href,
+  );
+  return `<img src="${source}" alt="${escapeApiHtml(altText || "")}" class="${escapeApiHtml(className || "book-cover")}" onerror="this.onerror=null;this.src='${fallback}'">`;
+}
+
+function getApiBookCoverOptionsHtml(selectedCover, emptyLabel = "Automatic title match") {
+  const filenames = [
+    "ai-modern-approach.jpg",
+    "cleancode.jpg",
+    "clrs.jpg",
+    "computer-networks.jpg",
+    "database.jpg",
+    "deep-learning.jpg",
+    "dsa.jpg",
+    "eloquent-js.jpg",
+    "hands-on-ml.jpg",
+    "javascript-good-parts.jpg",
+    "os.jpg",
+    "python-crash-course.jpg",
+  ];
+  const options = filenames.map((filename) => {
+    const value = `assets/images/books/${filename}`;
+    const label = filename.replace(/\.jpg$/, "").replace(/-/g, " ");
+    const selected = value === selectedCover ? " selected" : "";
+    return `<option value="${value}"${selected}>${label}</option>`;
+  });
+  return `<option value="">${escapeApiHtml(emptyLabel)}</option>${options.join("")}<option value="__clear__">No cover (use placeholder)</option>`;
+}
+
 function normalizeTransactionRecord(transaction) {
   const book = transaction.book && typeof transaction.book === "object"
     ? normalizeBookRecord(transaction.book)
