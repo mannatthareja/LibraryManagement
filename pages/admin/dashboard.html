@@ -10,7 +10,10 @@
     <link rel="stylesheet" href="../../admin/admin.css">
 </head>
 
-<body>
+<body class="auth-pending">
+<style>
+    body.auth-pending { visibility: hidden; }
+</style>
 
     <!-- =====================================================
          APPLICATION SHELL
@@ -247,7 +250,7 @@
     </button>
 
     <div id="logoutMenu" class="logout-menu">
-        <button onclick="window.location.href='../../index.html'">
+        <button onclick="logoutUser()">
             Logout
         </button>
     </div>
@@ -775,6 +778,8 @@
 
                     </div>
 
+                    <p id="studentsApiMessage" role="status" aria-live="polite"></p>
+
                 </section>
 
 
@@ -899,6 +904,8 @@
 
                     </div>
 
+                    <p id="librariansApiMessage" role="status" aria-live="polite"></p>
+
                 </section>
 
 
@@ -1004,7 +1011,7 @@
 
                     </div>
 
-
+                    <p id="booksApiMessage" class="form-message" role="status"></p>
 
                     <!-- BOOK TABLE -->
 
@@ -1094,6 +1101,10 @@
 
                         </div>
 
+                        <button id="adminIssueBookBtn" class="primary-btn" type="button">
+                            Issue Book
+                        </button>
+
                     </div>
 
 
@@ -1173,6 +1184,7 @@
                                     <th>
                                         Fine
                                     </th>
+                                    <th>Action</th>
 
                                 </tr>
 
@@ -1247,22 +1259,10 @@
          JAVASCRIPT
     ====================================================== -->
 
-    <script src="../../data/activity.js"></script>
-
-    <script src="../../data/books.js"></script>
-
-    <script src="../../data/categories.js"></script>
-
-    <script src="../../data/notifications.js"></script>
-
-    <script src="../../data/transactions.js"></script>
-
-    <script src="../../data/users.js"></script>
-
-    <script src="../../data/wishlist.js"></script>
-
-    <script src="../../js/admin/dashboard.js"></script>
-
+<script src="../../js/common/api.js"></script>
+<script src="../../js/common/auth.js"></script>
+<script src="../../js/common/libraryApi.js"></script>
+<script src="../../js/admin/dashboard.js"></script>
 </body>
 
 </html>

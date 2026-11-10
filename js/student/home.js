@@ -18,12 +18,8 @@ function loadData(key, defaultValue) {
 }
 
 // storing data here(hardcoded)
-let studentBooks = loadData("books", typeof books !== "undefined" ? books : []);
-let studentUsers = loadData("users", typeof users !== "undefined" ? users : []);
-let studentTransactions = loadData(
-  "transactions",
-  typeof transactions !== "undefined" ? transactions : [],
-);
+let studentBooks = [];
+let studentTransactions = [];
 let studentWishlist = loadData(
   "wishlist",
   typeof wishlist !== "undefined" ? wishlist : [],
@@ -37,9 +33,6 @@ let studentActivities = loadData(
   typeof activities !== "undefined" ? activities : [],
 );
 
-saveData("books", studentBooks);
-saveData("users", studentUsers);
-saveData("transactions", studentTransactions);
 saveData("wishlist", studentWishlist);
 saveData("notifications", studentNotifications);
 saveData("activity", studentActivities);
@@ -113,22 +106,10 @@ function getBookImage(book) {
 }
 
 function getLoggedInStudent() {
-    const session = localStorage.getItem("currentUser");
-
-    if (!session) {
-        return null;
-    }
-
-    const loggedUser = JSON.parse(session);
-
-    const student = studentUsers.find(function (user) {
-        return user.id === loggedUser.id;
-    });
-
-    return student || loggedUser;
+  return getCurrentUser();
 }
 
-const currentStudent = getLoggedInStudent();
+let currentStudent = getLoggedInStudent();
 
 function getStudentId() {
   if (currentStudent) {
@@ -140,12 +121,10 @@ function getStudentId() {
   return null;
 }
 
-const studentId = getStudentId();
+let studentId = getStudentId();
 
 function getBook(bookId) {
-  return studentBooks.find(function (book) {
-    return book.id === bookId;
-  });
+  return studentBooks.find((book) => String(book.id) === String(bookId));
 }
 
 function formatDate(date) {
@@ -186,14 +165,8 @@ function daysBetween(date1, date2) {
 
 
 function getStudentTransactions() {
-  if (!studentId) {
-    return [];
-  }
-
   return studentTransactions.filter(function (transaction) {
-    return (
-      transaction.userId === studentId || transaction.studentId === studentId
-    );
+    return String(transaction.userId) === String(studentId);
   });
 }
 
@@ -206,46 +179,6 @@ function getCurrentBooks() {
 /* =========================================================
    7. UPDATE OVERDUE STATUS
    ========================================================= */
-
-function updateOverdueBooks() {
-  const today = new Date();
-
-  today.setHours(0, 0, 0, 0);
-
-  let changed = false;
-
-  studentTransactions.forEach(function (transaction) {
-    if (transaction.status !== "issued" && transaction.status !== "overdue") {
-      return;
-    }
-
-    if (!transaction.dueDate) {
-      return;
-    }
-
-    const dueDate = new Date(transaction.dueDate);
-
-    dueDate.setHours(0, 0, 0, 0);
-
-    if (today > dueDate) {
-      transaction.status = "overdue";
-
-      const lateDays = Math.ceil((today - dueDate) / (1000 * 60 * 60 * 24));
-
-      /*
-               ₹10 fine per late day.
-            */
-
-      transaction.fine = lateDays * 10;
-
-      changed = true;
-    }
-  });
-
-  if (changed) {
-    saveData("transactions", studentTransactions);
-  }
-}
 
 /* =========================================================
    8. LOAD STUDENT INFORMATION
@@ -458,17 +391,17 @@ function renderDashboardBooks() {
                     <img
     src="${getBookImage(book)}"
     class="book-small-cover"
-    alt="${book.title}"
+    alt="${escapeApiHtml(book.title)}"
 >
 
                     <div class="current-book-info">
 
                         <strong>
-                            ${book.title}
+                            ${escapeApiHtml(book.title)}
                         </strong>
 
                         <small>
-                            ${book.author || ""}
+                            ${escapeApiHtml(book.author || "")}
                         </small>
 
                         <div class="due-date">
@@ -503,18 +436,18 @@ function createBookCard(book) {
 
             <img
     src="${getBookImage(book)}"
-    alt="${book.title}"
+    alt="${escapeApiHtml(book.title)}"
     class="book-cover"
 >
 
             <div class="book-card-body">
 
                 <h3>
-                    ${book.title}
+                    ${escapeApiHtml(book.title)}
                 </h3>
 
                 <div class="author">
-                    ${book.author || "Unknown Author"}
+                    ${escapeApiHtml(book.author || "Unknown Author")}
                 </div>
 
                 <div class="rating">
@@ -550,12 +483,53 @@ function createBookCard(book) {
                         ${saved ? "♥ Saved" : "♡ Save"}
                     </button>
 
+                    <button
+                        type="button"
+                        class="primary"
+                        ${available ? "" : "disabled"}
+                        onclick="issueStudentBook('${book.id}', this)"
+                    >
+                        Issue book
+                    </button>
+
                 </div>
+
+                <p data-book-api-status role="status" aria-live="polite" hidden></p>
 
             </div>
 
         </div>
     `;
+}
+
+async function issueStudentBook(bookId, button) {
+  if (!isMongoObjectId(bookId) || !button || button.disabled) {
+    return;
+  }
+
+  const status = button.closest(".book-card")?.querySelector("[data-book-api-status]");
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = "Issuing…";
+  button.setAttribute("aria-busy", "true");
+
+  try {
+    await issueApiBook(bookId);
+    if (status) {
+      status.hidden = false;
+      setApiStatus(status, "Book issued successfully.", "success");
+    }
+    await Promise.all([loadStudentBooks(), loadStudentTransactions()]);
+  } catch (error) {
+    if (status) {
+      status.hidden = false;
+      setApiStatus(status, escapeApiMessage(error.message), "error");
+    }
+  } finally {
+    button.disabled = false;
+    button.textContent = originalLabel;
+    button.removeAttribute("aria-busy");
+  }
 }
 
 /* =========================================================
@@ -592,46 +566,17 @@ function loadCategories() {
 
   select.innerHTML = '<option value="">All Categories</option>';
 
-  if (typeof categories !== "undefined" && Array.isArray(categories)) {
-    categories.forEach(function (category) {
-      const option = document.createElement("option");
-
-      if (typeof category === "string") {
-        option.value = category;
-        option.textContent = category;
-      } else {
-        option.value = category.name;
-
-        option.textContent = category.name;
-      }
-
-      select.appendChild(option);
-    });
-  } else {
-    /*
-           Fallback:
-           Get categories directly from books.
-        */
-
-    const categoryNames = [];
-
-    studentBooks.forEach(function (book) {
-      if (book.category && !categoryNames.includes(book.category)) {
-        categoryNames.push(book.category);
-      }
-    });
-
-    categoryNames.sort();
-
-    categoryNames.forEach(function (category) {
-      const option = document.createElement("option");
-
-      option.value = category;
-      option.textContent = category;
-
-      select.appendChild(option);
-    });
-  }
+  const selected = select.value;
+  const categoryNames = [...new Set(
+    studentBooks.map(book => book.category).filter(Boolean),
+  )].sort((a, b) => a.localeCompare(b));
+  categoryNames.forEach(function (category) {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
+    select.appendChild(option);
+  });
+  if (categoryNames.includes(selected)) select.value = selected;
 }
 
 /* =========================================================
@@ -820,18 +765,32 @@ function renderWishlist() {
    16. BOOK DETAILS MODAL
    ========================================================= */
 
-function showBookDetails(bookId) {
-  const book = getBook(bookId);
+async function showBookDetails(bookId) {
+  const modal = document.getElementById("bookDetailsModal");
+  const content = document.getElementById("bookDetailsContent");
+  const title = document.getElementById("bookDetailsTitle");
+  title.textContent = "Book details";
+  content.innerHTML = '<div class="empty-state">Loading book details…</div>';
+  modal.hidden = false;
+  document.body.classList.add("modal-open");
 
-  if (!book) {
+  let book;
+  try {
+    book = await getApiBook(bookId);
+    if (book) {
+      studentBooks = studentBooks.map((item) =>
+        String(item.id) === String(book.id) ? book : item,
+      );
+    }
+  } catch (error) {
+    content.innerHTML = `<div class="empty-state"><strong>Could not load book details</strong><p>${escapeApiMessage(error.message)}</p></div>`;
     return;
   }
 
-  const modal = document.getElementById("bookDetailsModal");
-
-  const content = document.getElementById("bookDetailsContent");
-
-  const title = document.getElementById("bookDetailsTitle");
+  if (!book) {
+    content.innerHTML = '<div class="empty-state">Book not found.</div>';
+    return;
+  }
 
   title.textContent = book.title;
 
@@ -843,14 +802,14 @@ function showBookDetails(bookId) {
 
             <img
     src="${getBookImage(book)}"
-    alt="${book.title}"
+    alt="${escapeApiHtml(book.title)}"
     class="book-details-cover"
 >
 
             <div>
 
                 <p class="book-details-author">
-                    ${book.author || "Unknown Author"}
+                    ${escapeApiHtml(book.author || "Unknown Author")}
                 </p>
 
                 <span class="availability ${
@@ -866,7 +825,7 @@ function showBookDetails(bookId) {
                 </span>
 
                 <p class="book-details-description">
-                    ${book.description || "No description available."}
+                    ${escapeApiHtml(book.description || "No description available.")}
                 </p>
 
             </div>
@@ -879,37 +838,37 @@ function showBookDetails(bookId) {
             <div>
                 <dt>Category</dt>
                 <dd>
-                    ${book.category || "-"}
+                    ${escapeApiHtml(book.category || "-")}
                 </dd>
             </div>
 
             <div>
                 <dt>Publisher</dt>
                 <dd>
-                    ${book.publisher || "-"}
+                    ${escapeApiHtml(book.publisher || "-")}
                 </dd>
             </div>
 
             <div>
                 <dt>Published</dt>
                 <dd>
-                    ${book.year || "-"}
+                    ${escapeApiHtml(book.year || "-")}
                 </dd>
             </div>
 
             <div>
                 <dt>ISBN</dt>
                 <dd>
-                    ${book.isbn || "-"}
+                    ${escapeApiHtml(book.isbn || "-")}
                 </dd>
             </div>
 
             <div>
                 <dt>Library Location</dt>
                 <dd>
-                    ${book.rack || "-"},
-                    ${book.shelf || "-"}
-                    ${book.floor ? ", Floor " + book.floor : ""}
+                    ${escapeApiHtml(book.rack || "-")},
+                    ${escapeApiHtml(book.shelf || "-")}
+                    ${book.floor ? ", Floor " + escapeApiHtml(book.floor) : ""}
                 </dd>
             </div>
 
@@ -928,9 +887,6 @@ function showBookDetails(bookId) {
 
     `;
 
-  modal.hidden = false;
-
-  document.body.classList.add("modal-open");
 }
 
 function closeBookDetails() {
@@ -1124,11 +1080,11 @@ function renderAvailabilityAlerts() {
                     <div class="alert-info">
 
                         <strong>
-                            ${book.title}
+                            ${escapeApiHtml(book.title)}
                         </strong>
 
                         <p>
-                            ${book.author || ""}
+                            ${escapeApiHtml(book.author || "")}
                             • Rating ★
                             ${book.rating || "N/A"}
                         </p>
@@ -1159,14 +1115,7 @@ function renderHistory() {
     return;
   }
 
-  const history = studentActivities
-    .filter(function (activity) {
-      return activity.userId === studentId || activity.studentId === studentId;
-    })
-    .slice()
-    .sort(function (a, b) {
-      return new Date(b.timestamp || b.date) - new Date(a.timestamp || a.date);
-    });
+  const history = getStudentTransactions();
 
   if (history.length === 0) {
     container.innerHTML = `
@@ -1177,8 +1126,7 @@ function renderHistory() {
                 </strong>
 
                 <p>
-                    Your previous library activity
-                    will appear here.
+                    Your borrowing and return history will appear here.
                 </p>
 
             </div>
@@ -1189,7 +1137,7 @@ function renderHistory() {
 
   container.innerHTML = history
     .map(function (activity) {
-      const book = getBook(activity.bookId);
+      const book = activity.book || getBook(activity.bookId);
 
       return `
 
@@ -1203,21 +1151,21 @@ function renderHistory() {
 
                         <strong>
                             ${
-                              activity.action ||
-                              activity.type ||
-                              "Library Activity"
+                              activity.status === "returned"
+                                ? "Returned"
+                                : activity.status === "overdue"
+                                  ? "Overdue"
+                                  : "Issued"
                             }
                         </strong>
 
-                        <small>
-                            ${book ? book.title : "Book"}
-                        </small>
+                        <small>${book ? book.title : "Book"} · Due ${formatDate(activity.dueDate)} · Returned ${formatDate(activity.returnDate)} · Fine ₹${Number(activity.fine) || 0}</small>
 
                     </div>
 
                     <div class="history-date">
 
-                        ${formatDate(activity.timestamp || activity.date)}
+                        ${formatDate(activity.issueDate)}
 
                     </div>
 
@@ -1462,7 +1410,7 @@ function getBotResponse(question) {
         if (transaction.status === "overdue") {
           return `
                         <strong>
-                            ${book.title}
+                            ${escapeApiHtml(book.title)}
                         </strong>
 
                         — Overdue
@@ -1475,7 +1423,7 @@ function getBotResponse(question) {
 
         return `
                     <strong>
-                        ${book.title}
+                        ${escapeApiHtml(book.title)}
                     </strong>
 
                     — Due
@@ -1753,7 +1701,7 @@ function performGlobalSearch() {
 
   goToSection("browse");
 
-  renderBrowseBooks();
+  loadStudentBooks();
 }
 
 function setupGlobalSearch() {
@@ -1788,11 +1736,11 @@ function setupBookFilters() {
   const sort = document.getElementById("sortBooks");
 
   if (search) {
-    search.addEventListener("input", renderBrowseBooks);
+    search.addEventListener("input", scheduleStudentBookSearch);
   }
 
   if (category) {
-    category.addEventListener("change", renderBrowseBooks);
+    category.addEventListener("change", loadStudentBooks);
   }
 
   if (availability) {
@@ -1800,8 +1748,69 @@ function setupBookFilters() {
   }
 
   if (sort) {
-    sort.addEventListener("change", renderBrowseBooks);
+    sort.addEventListener("change", loadStudentBooks);
   }
+}
+
+let studentBookSearchTimer;
+let studentBookRequestId = 0;
+
+function scheduleStudentBookSearch() {
+  clearTimeout(studentBookSearchTimer);
+  studentBookSearchTimer = setTimeout(loadStudentBooks, 250);
+}
+
+async function loadStudentBooks() {
+  const requestId = ++studentBookRequestId;
+  const grid = document.getElementById("browseBooksGrid");
+  setApiLoading(grid, true);
+  if (grid) grid.innerHTML = '<div class="empty-state">Loading books…</div>';
+  try {
+    const sort = document.getElementById("sortBooks")?.value || "popular";
+    const sortBy = sort === "title" ? "title" :
+      sort === "rating" ? "rating" :
+        sort === "availability" ? "createdAt" : "popularity";
+    const result = await listApiBooks({
+      search: document.getElementById("bookSearch")?.value.trim(),
+      category: document.getElementById("categoryFilter")?.value,
+      sortBy,
+      order: sort === "title" ? "asc" : "desc",
+    });
+    if (requestId !== studentBookRequestId) return;
+    studentBooks = result.items;
+    loadCategories();
+    renderBrowseBooks();
+    renderRecommendedBooks();
+    renderAvailabilityAlerts();
+    renderWishlist();
+  } catch (error) {
+    if (requestId !== studentBookRequestId) return;
+    if (grid) grid.innerHTML = `<div class="empty-state"><strong>Could not load books</strong><p>${escapeApiMessage(error.message)}</p></div>`;
+  } finally {
+    if (requestId === studentBookRequestId) setApiLoading(grid, false);
+  }
+}
+
+async function loadStudentTransactions() {
+  const container = document.getElementById("historyList");
+  const table = document.getElementById("myBooksTable");
+  if (table) table.innerHTML = '<div class="empty-state">Loading your loans…</div>';
+  if (container) container.innerHTML = '<div class="empty-state">Loading transaction history…</div>';
+  try {
+    studentTransactions = await listApiTransactions({ userId: studentId });
+    loadDashboardStats();
+    renderDashboardBooks();
+    renderMyBooks();
+    renderHistory();
+  } catch (error) {
+    const state = `<div class="empty-state"><strong>Could not load transactions</strong><p>${escapeApiMessage(error.message)}</p></div>`;
+    if (table) table.innerHTML = state;
+    if (container) container.innerHTML = state;
+  }
+}
+
+function escapeApiMessage(message) {
+  return escapeApiHtml(message || "Please try again.");
 }
 
 /* =========================================================
@@ -1908,9 +1917,7 @@ function setupLogout() {
       return;
     }
 
-    localStorage.removeItem("currentUser");
-
-    window.location.href = "../auth/login.html";
+    logoutUser();
   });
 }
 
@@ -1949,25 +1956,6 @@ function setupScrollSpy() {
    ========================================================= */
 
 window.addEventListener("storage", function (event) {
-  if (event.key === "libbrigade_books") {
-    studentBooks = loadData("books", studentBooks);
-
-    renderBrowseBooks();
-    renderRecommendedBooks();
-    renderWishlist();
-    renderAvailabilityAlerts();
-    renderDashboardBooks();
-  }
-
-  if (event.key === "libbrigade_transactions") {
-    studentTransactions = loadData("transactions", studentTransactions);
-
-    updateOverdueBooks();
-    loadDashboardStats();
-    renderDashboardBooks();
-    renderMyBooks();
-  }
-
   if (event.key === "libbrigade_notifications") {
     studentNotifications = loadData("notifications", studentNotifications);
 
@@ -1987,31 +1975,27 @@ window.addEventListener("storage", function (event) {
    33. INITIALIZE EVERYTHING
    ========================================================= */
 
-function initializeStudentDashboard() {
+async function initializeStudentDashboard() {
+  try {
+    if (!(await requireAuthenticatedRole("student"))) {
+      return;
+    }
+  } catch (error) {
+    if (error.status !== 401) {
+      redirectToLogin("connection");
+    }
+    return;
+  }
+
+  currentStudent = getCurrentUser();
+  studentId = currentStudent.id;
+  document.body.classList.remove("auth-pending");
   console.log("LibBrigade Student Dashboard loaded.");
 
-  updateOverdueBooks();
-
   loadStudentInformation();
-
   loadDashboardStats();
-
-  renderDashboardBooks();
-
-  renderRecommendedBooks();
-
   loadCategories();
-
-  renderBrowseBooks();
-
-  renderMyBooks();
-
   renderWishlist();
-
-  renderAvailabilityAlerts();
-
-  renderHistory();
-
   updateNotificationCount();
 
   updateLibraryStatus();
@@ -2029,6 +2013,7 @@ function initializeStudentDashboard() {
   setupLogout();
 
   setupScrollSpy();
+  await Promise.all([loadStudentBooks(), loadStudentTransactions()]);
 }
 
 /* =========================================================

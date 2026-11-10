@@ -1,46 +1,21 @@
-let adminUsers = loadData("libbrigade_users", users);
-let adminBooks = loadData("libbrigade_books", books);
-let adminTransactions = loadData(
-    "libbrigade_transactions",
-    transactions
-);
-function loadData(key, defaultData) {
-    const savedData = localStorage.getItem(key);
-    if (savedData) {
-        try {
-            return JSON.parse(savedData);
-        } catch (error) {
-            console.error(
-                `Error loading ${key}:`,
-                error
-            );
-            return [...defaultData];
-        }
-    }
-    return [...defaultData];
-}
-function saveUsers() {
-    localStorage.setItem(
-        "libbrigade_users",
-        JSON.stringify(adminUsers)
-    );
-}
-function saveBooks() {
-    localStorage.setItem(
-        "libbrigade_books",
-        JSON.stringify(adminBooks)
-    );
-
+let adminLibrarians = [];
+let adminStudents = [];
+let adminBooks = [];
+let adminTransactions = [];
+let userSaveInProgress = false;
+let studentSaveInProgress = false;
+function findAdminUser(id) {
+    return adminStudents.find(user => String(user.id) === String(id)) ||
+        adminLibrarians.find(user => String(user.id) === String(id));
 }
 
-
-function saveTransactions() {
-
-    localStorage.setItem(
-        "libbrigade_transactions",
-        JSON.stringify(adminTransactions)
-    );
-
+function normalizeAdminStudent(user) {
+    return {
+        ...user,
+        id: String(user.id || user._id),
+        studentId: user.studentId || user.institutionalId || "",
+        employeeId: user.employeeId || user.institutionalId || "",
+    };
 }
 const navItems =
     document.querySelectorAll(".nav-item");
@@ -128,14 +103,12 @@ function showSection(sectionId) {
     }
 
     else if (sectionId === "students") {
-
-        renderStudents();
+        loadAdminStudents();
 
     }
 
     else if (sectionId === "librarians") {
-
-        renderLibrarians();
+        loadAdminLibrarians();
 
     }
 
@@ -154,20 +127,7 @@ function showSection(sectionId) {
 }
 function renderDashboard() {
 
-    const students =
-        adminUsers.filter(function (user) {
-
-            return user.role === "student";
-
-        });
-
-
-    const librarians =
-        adminUsers.filter(function (user) {
-
-            return user.role === "librarian";
-
-        });
+    const librarians = adminLibrarians;
 
 
     const totalBooks =
@@ -220,7 +180,7 @@ function renderDashboard() {
 
     document.getElementById(
         "totalStudents"
-    ).textContent = students.length;
+    ).textContent = adminStudents.length;
 
 
     document.getElementById(
@@ -290,25 +250,17 @@ function renderRecentTransactions() {
             function (transaction) {
 
                 const user =
-                    adminUsers.find(
-                        function (item) {
-
-                            return item.id ===
-                                transaction.userId;
-
-                        }
-                    );
+                    findAdminUser(transaction.userId) || transaction.user;
 
 
                 const book =
                     adminBooks.find(
                         function (item) {
 
-                            return item.id ===
-                                transaction.bookId;
-
+                            return String(item.id) ===
+                                String(transaction.bookId);
                         }
-                    );
+                    ) || transaction.book;
 
 
                 return `
@@ -412,12 +364,12 @@ function renderBookAvailability() {
 }
 
 function renderStudents() {
-
     const tbody =
         document.getElementById(
             "studentsTableBody"
         );
 
+    if (!tbody) return;
 
     const search =
         document.getElementById(
@@ -439,14 +391,7 @@ function renderStudents() {
         ).value;
 
 
-    let studentList =
-        adminUsers.filter(
-            function (user) {
-
-                return user.role === "student";
-
-            }
-        );
+    let studentList = [...adminStudents];
 
     studentList =
         studentList.filter(
@@ -576,7 +521,7 @@ tbody.innerHTML =
                     </td>
 
                     <td>
-                        ${student.semester}
+                        ${escapeHTML(student.semester)}
                     </td>
 
                     <td>
@@ -631,6 +576,58 @@ tbody.innerHTML =
 
 }
 
+async function loadAdminLibrarians() {
+    const tbody = document.getElementById("librariansTableBody");
+    const message = document.getElementById("librariansApiMessage");
+    if (tbody) {
+        tbody.setAttribute("aria-busy", "true");
+        tbody.innerHTML = '<tr><td colspan="6">Loading librarians…</td></tr>';
+    }
+    if (message) setApiStatus(message, "Loading librarians…");
+    try {
+        const result = await apiRequest("/api/users?role=librarian");
+        adminLibrarians = Array.isArray(result?.items)
+            ? result.items.map(normalizeAdminStudent)
+            : [];
+        renderLibrarians();
+        renderDashboard();
+        if (message) setApiStatus(message, `${adminLibrarians.length} librarians loaded.`, "success");
+    } catch (error) {
+        if (tbody) tbody.innerHTML = `<tr><td colspan="6" role="alert">${escapeHTML(error.message)}</td></tr>`;
+        if (message) setApiStatus(message, error.message, "error");
+    } finally {
+        if (tbody) tbody.removeAttribute("aria-busy");
+    }
+}
+
+async function loadAdminStudents() {
+    const tbody = document.getElementById("studentsTableBody");
+    const message = document.getElementById("studentsApiMessage");
+    if (tbody) {
+        tbody.setAttribute("aria-busy", "true");
+        tbody.innerHTML = '<tr><td colspan="7">Loading students…</td></tr>';
+    }
+    if (message) setApiStatus(message, "Loading students…");
+
+    try {
+        const result = await apiRequest("/api/users?role=student");
+        adminStudents = Array.isArray(result?.items)
+            ? result.items.map(normalizeAdminStudent)
+            : [];
+        renderStudents();
+        renderDashboard();
+        if (message) setApiStatus(message, `${adminStudents.length} students loaded.`, "success");
+    } catch (error) {
+        if (tbody) {
+            tbody.innerHTML = `<tr><td colspan="7" role="alert">${escapeHTML(error.message)}</td></tr>`;
+        }
+        if (message) setApiStatus(message, error.message, "error");
+    } finally {
+        if (tbody) tbody.removeAttribute("aria-busy");
+    }
+}
+
+
 function renderLibrarians() {
 
     const tbody =
@@ -653,14 +650,7 @@ function renderLibrarians() {
         ).value;
 
 
-    let librarianList =
-        adminUsers.filter(
-            function (user) {
-
-                return user.role === "librarian";
-
-            }
-        );
+    let librarianList = [...adminLibrarians];
 
     librarianList =
         librarianList.filter(
@@ -875,7 +865,9 @@ function renderBooks() {
             bookList.filter(
                 function (book) {
 
-                    return book.status === status;
+                    return status === "available"
+                        ? Number(book.availableCopies) > 0
+                        : Number(book.availableCopies) === 0;
 
                 }
             );
@@ -966,7 +958,7 @@ function renderBooks() {
                     <tr>
 
                         <td>
-                            ${escapeHTML(book.id)}
+                            ${escapeHTML(book.catalogId || book.id)}
                         </td>
 
                         <td>
@@ -1124,26 +1116,17 @@ function renderTransactions() {
         transactionList.filter(
             function (transaction) {
 
-                const user =
-                    adminUsers.find(
-                        function (item) {
-
-                            return item.id ===
-                                transaction.userId;
-
-                        }
-                    );
+                const user = findAdminUser(transaction.userId) || transaction.user;
 
 
                 const book =
                     adminBooks.find(
                         function (item) {
 
-                            return item.id ===
-                                transaction.bookId;
-
+                            return String(item.id) ===
+                                String(transaction.bookId);
                         }
-                    );
+                    ) || transaction.book;
 
 
                 const text = `
@@ -1182,7 +1165,7 @@ function renderTransactions() {
 
             <tr>
 
-                <td colspan="8">
+                <td colspan="9">
 
                     <div class="empty-state">
                         No transactions found.
@@ -1201,26 +1184,18 @@ function renderTransactions() {
         transactionList.map(
             function (transaction) {
 
-                const user =
-                    adminUsers.find(
-                        function (item) {
-
-                            return item.id ===
-                                transaction.userId;
-
-                        }
-                    );
+                const user = findAdminUser(transaction.userId);
 
 
                 const book =
                     adminBooks.find(
                         function (item) {
 
-                            return item.id ===
-                                transaction.bookId;
+                            return String(item.id) ===
+                                String(transaction.bookId);
 
                         }
-                    );
+                    ) || transaction.book;
 
 
                 return `
@@ -1237,7 +1212,7 @@ function renderTransactions() {
                             ${escapeHTML(
                                 user
                                     ? user.name
-                                    : "Unknown"
+                                    : transaction.userId || "Unknown"
                             )}
                         </td>
 
@@ -1245,7 +1220,7 @@ function renderTransactions() {
                             ${escapeHTML(
                                 book
                                     ? book.title
-                                    : "Unknown"
+                                    : transaction.bookId || "Unknown"
                             )}
                         </td>
 
@@ -1282,6 +1257,12 @@ function renderTransactions() {
                             )}
                         </td>
 
+                        <td>
+                            ${transaction.status === "issued" || transaction.status === "overdue"
+                                ? `<button type="button" class="action-btn" data-action="return-transaction" data-id="${escapeAttribute(transaction.id)}">Return</button>`
+                                : "-"}
+                        </td>
+
                     </tr>
 
                 `;
@@ -1289,6 +1270,63 @@ function renderTransactions() {
             }
         ).join("");
 
+}
+
+let adminBookSearchTimer;
+let adminBookRequestId = 0;
+
+function scheduleAdminBookSearch() {
+    clearTimeout(adminBookSearchTimer);
+    adminBookSearchTimer = setTimeout(loadAdminBooks, 250);
+}
+
+async function loadAdminBooks() {
+    const requestId = ++adminBookRequestId;
+    const tbody = document.getElementById("booksTableBody");
+    const statusMessage = document.getElementById("booksApiMessage");
+    tbody.innerHTML = '<tr><td colspan="8">Loading books…</td></tr>';
+    tbody.setAttribute("aria-busy", "true");
+    setApiStatus(statusMessage, "Loading books…");
+    try {
+        const sort = document.getElementById("bookSort").value || "title";
+        const category = document.getElementById("bookCategoryFilter").value;
+        const result = await listApiBooks({
+            search: document.getElementById("bookSearch").value.trim(),
+            category: category === "all" ? "" : category,
+            sortBy: ["year", "rating", "popularity"].includes(sort) ? sort : "title",
+            order: sort === "title" ? "asc" : "desc",
+        });
+        if (requestId !== adminBookRequestId) return;
+        adminBooks = result.items;
+        populateBookCategories();
+        renderBooks();
+        renderDashboard();
+        setApiStatus(statusMessage, `${result.total} books loaded.`, "success");
+    } catch (error) {
+        if (requestId !== adminBookRequestId) return;
+        tbody.innerHTML = `<tr><td colspan="8" role="alert">${escapeHTML(error.message)}</td></tr>`;
+        setApiStatus(statusMessage, error.message, "error");
+    } finally {
+        if (requestId === adminBookRequestId) tbody.removeAttribute("aria-busy");
+    }
+}
+
+async function loadAdminTransactions() {
+    const tbody = document.getElementById("transactionsTableBody");
+    tbody.innerHTML = '<tr><td colspan="9">Loading transactions…</td></tr>';
+    tbody.setAttribute("aria-busy", "true");
+    try {
+        const status = document.getElementById("transactionStatusFilter").value;
+        adminTransactions = await listApiTransactions({
+            status: status === "all" ? "" : status,
+        });
+        renderTransactions();
+    } catch (error) {
+        adminTransactions = [];
+        tbody.innerHTML = `<tr><td colspan="9" role="alert">${escapeHTML(error.message)}</td></tr>`;
+    } finally {
+        tbody.removeAttribute("aria-busy");
+    }
 }
 
 function openStudentForm(student = null) {
@@ -1507,19 +1545,25 @@ function openStudentForm(student = null) {
             function (event) {
 
                 event.preventDefault();
-
+                const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+                if (studentSaveInProgress || !submitButton) return;
+                submitButton.disabled = true;
                 saveStudent(
                     editing
                         ? student.id
-                        : null
-                );
+                        : null,
+                    submitButton
+                ).finally(() => {
+                    submitButton.disabled = false;
+                });
 
             }
         );
 
 }
 
-function saveStudent(id) {
+async function saveStudent(id, submitButton) {
+    if (studentSaveInProgress) return;
 
     const studentId =
         document.getElementById(
@@ -1608,117 +1652,57 @@ function saveStudent(id) {
 
     }
 
-    const duplicateId =
-        adminUsers.some(
-            function (user) {
-
-                return user.studentId === studentId &&
-                    user.id !== id;
-
-            }
-        );
-
-
-    if (duplicateId) {
-
-        alert(
-            "This Student ID already exists."
-        );
-
+    if (!/^\d{10}$/.test(phone)) {
+        alert("Phone number must contain exactly 10 digits.");
         return;
-
     }
 
+    studentSaveInProgress = true;
+    const message = document.getElementById("studentsApiMessage");
+    const payload = {
+        institutionalId: studentId,
+        name,
+        email,
+        department,
+        semester,
+        phone,
+        status,
+    };
 
-    if (id) {
-
-        const student =
-            adminUsers.find(
-                function (user) {
-
-                    return user.id === id;
-
-                }
+    try {
+        if (message) setApiStatus(message, id ? "Updating student…" : "Creating student…");
+        const result = id
+            ? await apiRequest(`/api/users/${encodeURIComponent(id)}`, {
+                method: "PATCH",
+                body: JSON.stringify(payload),
+            })
+            : await apiRequest("/api/users", {
+                method: "POST",
+                body: JSON.stringify(payload),
+            });
+        closeModal();
+        await loadAdminStudents();
+        if (!id && result?.temporaryPassword) {
+            setApiStatus(
+                message,
+                `Student created. Temporary password for ${studentId}: ${result.temporaryPassword}. Copy it now; it will not be shown again.`,
+                "success",
             );
-
-
-        if (!student) {
-
-            return;
-
+        } else if (message) {
+            setApiStatus(message, id ? "Student updated successfully." : "Student created successfully.", "success");
         }
-
-
-        student.studentId = studentId;
-
-        student.name = name;
-
-        student.email = email;
-
-        student.department = department;
-
-        student.semester = semester;
-
-        student.phone = phone;
-
-        student.status = status;
-
+    } catch (error) {
+        if (message) setApiStatus(message, error.message, "error");
+    } finally {
+        studentSaveInProgress = false;
+        if (submitButton) submitButton.removeAttribute("aria-busy");
     }
-
-    else {
-
-        const newStudent = {
-
-            id: generateId("U"),
-
-            name: name,
-
-            email: email,
-
-            password: "Student@123",
-
-            role: "student",
-
-            studentId: studentId,
-
-            department: department,
-
-            semester: semester,
-
-            phone: phone,
-
-            status: status,
-
-            joinedDate: getToday()
-
-        };
-
-
-        adminUsers.push(newStudent);
-
-    }
-
-
-    saveUsers();
-
-    closeModal();
-
-    renderStudents();
-
-    renderDashboard();
 
 }
 
 function editStudent(id) {
 
-    const student =
-        adminUsers.find(
-            function (user) {
-
-                return user.id === id;
-
-            }
-        );
+    const student = adminStudents.find(user => String(user.id) === String(id));
 
 
     if (student) {
@@ -1906,22 +1890,22 @@ function openLibrarianForm(librarian = null) {
         .addEventListener(
             "submit",
             function (event) {
-
                 event.preventDefault();
-
-                saveLibrarian(
-                    editing
-                        ? librarian.id
-                        : null
-                );
-
+                const button = event.currentTarget.querySelector('button[type="submit"]');
+                if (userSaveInProgress || !button) return;
+                button.disabled = true;
+                button.setAttribute("aria-busy", "true");
+                saveLibrarian(editing ? librarian.id : null, button).finally(() => {
+                    button.disabled = false;
+                    button.removeAttribute("aria-busy");
+                });
             }
         );
 
 }
 
-function saveLibrarian(id) {
-
+async function saveLibrarian(id, submitButton) {
+    if (userSaveInProgress) return;
     const employeeId =
         document.getElementById(
             "employeeId"
@@ -1968,111 +1952,50 @@ function saveLibrarian(id) {
     }
 
 
-    // Prevent duplicate Employee IDs
-
-    const duplicateId =
-        adminUsers.some(
-            function (user) {
-
-                return user.employeeId === employeeId &&
-                    user.id !== id;
-
-            }
-        );
-
-
-    if (duplicateId) {
-
-        alert(
-            "This Employee ID already exists."
-        );
-
-        return;
-
-    }
-
-
-    if (id) {
-
-        const librarian =
-            adminUsers.find(
-                function (user) {
-
-                    return user.id === id;
-
-                }
+    userSaveInProgress = true;
+    const message = document.getElementById("librariansApiMessage");
+    const payload = {
+        institutionalId: employeeId,
+        name,
+        email,
+        department,
+        status,
+    };
+    try {
+        if (message) setApiStatus(message, id ? "Updating librarian…" : "Creating librarian…");
+        const result = id
+            ? await apiRequest(`/api/users/${encodeURIComponent(id)}?role=librarian`, {
+                method: "PATCH",
+                body: JSON.stringify(payload),
+            })
+            : await apiRequest("/api/users", {
+                method: "POST",
+                body: JSON.stringify({ ...payload, role: "librarian" }),
+            });
+        closeModal();
+        await loadAdminLibrarians();
+        if (!id && result?.temporaryPassword) {
+            setApiStatus(
+                message,
+                `Librarian created. Temporary password for ${employeeId}: ${result.temporaryPassword}. Copy it now; it will not be shown again.`,
+                "success",
             );
-
-
-        if (!librarian) {
-
-            return;
-
+        } else if (message) {
+            setApiStatus(message, id ? "Librarian updated successfully." : "Librarian created successfully.", "success");
         }
-
-
-        librarian.employeeId = employeeId;
-
-        librarian.name = name;
-
-        librarian.email = email;
-
-        librarian.department = department;
-
-        librarian.status = status;
-
+    } catch (error) {
+        if (message) setApiStatus(message, error.message, "error");
+    } finally {
+        userSaveInProgress = false;
+        if (submitButton) submitButton.removeAttribute("aria-busy");
     }
-
-    else {
-
-        const newLibrarian = {
-
-            id: generateId("L"),
-
-            name: name,
-
-            email: email,
-
-            password: "Lib@123",
-
-            role: "librarian",
-
-            employeeId: employeeId,
-
-            department: department,
-
-            status: status,
-
-            joinedDate: getToday()
-
-        };
-
-
-        adminUsers.push(newLibrarian);
-
-    }
-
-
-    saveUsers();
-
-    closeModal();
-
-    renderLibrarians();
-
-    renderDashboard();
 
 }
 
 function editLibrarian(id) {
 
     const librarian =
-        adminUsers.find(
-            function (user) {
-
-                return user.id === id;
-
-            }
-        );
+        adminLibrarians.find(user => String(user.id) === String(id));
 
 
     if (librarian) {
@@ -2083,78 +2006,33 @@ function editLibrarian(id) {
 
 }
 
-function deleteUser(id) {
+async function deleteUser(id, button) {
+    const student = adminStudents.find(item => String(item.id) === String(id));
+    const librarian = adminLibrarians.find(item => String(item.id) === String(id));
+    const user = student || librarian;
+    if (!user || !confirm(`Are you sure you want to delete ${user.name}?`)) return;
 
-    const user =
-        adminUsers.find(
-            function (item) {
-
-                return item.id === id;
-
-            }
-        );
-
-
-    if (!user) {
-
-        return;
-
+    if (button) button.disabled = true;
+    const message = document.getElementById(
+        student ? "studentsApiMessage" : "librariansApiMessage",
+    );
+    const endpoint = student ? "/api/users" : "/api/users?role=librarian";
+    try {
+        if (message) setApiStatus(message, `Deleting ${student ? "student" : "librarian"}…`);
+        const url = student
+            ? `${endpoint}/${encodeURIComponent(id)}`
+            : `/api/users/${encodeURIComponent(id)}?role=librarian`;
+        await apiRequest(url, {
+            method: "DELETE",
+        });
+        if (student) await loadAdminStudents();
+        else await loadAdminLibrarians();
+        if (message) setApiStatus(message, `${student ? "Student" : "Librarian"} deleted successfully.`, "success");
+    } catch (error) {
+        if (message) setApiStatus(message, error.message, "error");
+    } finally {
+        if (button) button.disabled = false;
     }
-
-
-    // Check transaction history
-
-    const hasTransactions =
-        adminTransactions.some(
-            function (transaction) {
-
-                return transaction.userId === id;
-
-            }
-        );
-
-
-    if (hasTransactions) {
-
-        alert(
-            "This user has transaction history and cannot be deleted."
-        );
-
-        return;
-
-    }
-
-
-    const confirmed =
-        confirm(
-            `Are you sure you want to delete ${user.name}?`
-        );
-
-
-    if (!confirmed) {
-
-        return;
-
-    }
-
-
-    adminUsers =
-        adminUsers.filter(
-            function (item) {
-
-                return item.id !== id;
-
-            }
-        );
-
-
-    saveUsers();
-
-    renderStudents();
-
-    renderLibrarians();
-
-    renderDashboard();
 
 }
 
@@ -2186,7 +2064,7 @@ function openBookForm(book = null) {
                         type="text"
                         id="bookId"
                         value="${editing
-                            ? escapeAttribute(book.id)
+                            ? escapeAttribute(book.catalogId || book.id)
                             : ""}"
                         required
                         ${editing ? "readonly" : ""}
@@ -2326,7 +2204,7 @@ function openBookForm(book = null) {
                     <input
                         type="number"
                         id="bookTotalCopies"
-                        min="1"
+                        min="0"
                         value="${editing
                             ? book.totalCopies
                             : ""}"
@@ -2417,19 +2295,9 @@ function openBookForm(book = null) {
 
                 <div class="form-group">
 
-                    <label for="bookAvailableCopies">
-                        Available Copies
-                    </label>
-
-                    <input
-                        type="number"
-                        id="bookAvailableCopies"
-                        min="0"
-                        value="${editing
-                            ? book.availableCopies
-                            : ""}"
-                        required
-                    >
+                    <span>
+                        Available copies (read-only): ${editing ? Number(book.availableCopies) : "initialized from total copies"}
+                    </span>
 
                 </div>
 
@@ -2475,41 +2343,6 @@ function openBookForm(book = null) {
                     >
 
                 </div>
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="bookStatus">
-                    Status
-                </label>
-
-                <select id="bookStatus">
-
-                    <option
-                        value="available"
-                        ${editing &&
-                        book.status === "available"
-                            ? "selected"
-                            : ""}>
-
-                        Available
-
-                    </option>
-
-                    <option
-                        value="unavailable"
-                        ${editing &&
-                        book.status === "unavailable"
-                            ? "selected"
-                            : ""}>
-
-                        Unavailable
-
-                    </option>
-
-                </select>
 
             </div>
 
@@ -2573,334 +2406,60 @@ function openBookForm(book = null) {
 
 }
 
-function saveBook(id) {
+async function saveBook(id) {
+    const form = document.getElementById("bookForm");
+    const button = form.querySelector('[type="submit"]');
+    if (button.disabled) return;
 
-    const bookId =
-        document.getElementById(
-            "bookId"
-        ).value.trim();
+    const catalogId = document.getElementById("bookId").value.trim();
+    const payload = {
+        catalogId,
+        title: document.getElementById("bookTitle").value.trim(),
+        author: document.getElementById("bookAuthor").value.trim(),
+        isbn: document.getElementById("bookISBN").value.trim(),
+        category: document.getElementById("bookCategory").value.trim(),
+        year: Number(document.getElementById("bookYear").value),
+        publisher: document.getElementById("bookPublisher").value.trim(),
+        totalCopies: Number(document.getElementById("bookTotalCopies").value),
+        description: document.getElementById("bookDescription").value.trim(),
+        shelf: document.getElementById("bookShelf").value.trim(),
+        rack: document.getElementById("bookRack").value.trim(),
+        floor: Number(document.getElementById("bookFloor").value),
+        rating: Number(document.getElementById("bookRating").value),
+        popularity: Number(document.getElementById("bookPopularity").value),
+    };
 
-
-    const title =
-        document.getElementById(
-            "bookTitle"
-        ).value.trim();
-
-
-    const author =
-        document.getElementById(
-            "bookAuthor"
-        ).value.trim();
-
-
-    const isbn =
-        document.getElementById(
-            "bookISBN"
-        ).value.trim();
-
-
-    const category =
-        document.getElementById(
-            "bookCategory"
-        ).value.trim();
-
-
-    const year =
-        Number(
-            document.getElementById(
-                "bookYear"
-            ).value
-        );
-
-
-    const publisher =
-        document.getElementById(
-            "bookPublisher"
-        ).value.trim();
-
-
-    const totalCopies =
-        Number(
-            document.getElementById(
-                "bookTotalCopies"
-            ).value
-        );
-
-
-    const description =
-        document.getElementById(
-            "bookDescription"
-        ).value.trim();
-
-
-    const shelf =
-        document.getElementById(
-            "bookShelf"
-        ).value.trim();
-
-
-    const rack =
-        document.getElementById(
-            "bookRack"
-        ).value.trim();
-
-
-    const floor =
-        Number(
-            document.getElementById(
-                "bookFloor"
-            ).value
-        );
-
-
-    const availableCopies =
-        Number(
-            document.getElementById(
-                "bookAvailableCopies"
-            ).value
-        );
-
-
-    const rating =
-        Number(
-            document.getElementById(
-                "bookRating"
-            ).value
-        );
-
-
-    const popularity =
-        Number(
-            document.getElementById(
-                "bookPopularity"
-            ).value
-        );
-
-
-    let status =
-        document.getElementById(
-            "bookStatus"
-        ).value;
-
-    if (
-        !bookId ||
-        !title ||
-        !author ||
-        !isbn ||
-        !category ||
-        !publisher ||
-        !shelf ||
-        !rack
-    ) {
-
-        alert(
-            "Please fill all required fields."
-        );
-
+    if (!payload.title || !payload.author || !payload.isbn || !payload.category) {
+        alert("Please fill all required book fields.");
         return;
-
     }
-
-
-    if (
-        !Number.isInteger(totalCopies) ||
-        totalCopies < 1
-    ) {
-
-        alert(
-            "Total copies must be at least 1."
-        );
-
+    if (!Number.isInteger(payload.totalCopies) || payload.totalCopies < 0) {
+        alert("Total copies must be a non-negative integer.");
         return;
-
     }
-
-
-    if (
-        !Number.isInteger(availableCopies) ||
-        availableCopies < 0 ||
-        availableCopies > totalCopies
-    ) {
-
-        alert(
-            "Available copies must be between 0 and total copies."
-        );
-
+    if (!Number.isFinite(payload.rating) || payload.rating < 0 || payload.rating > 5 ||
+        !Number.isFinite(payload.popularity) || payload.popularity < 0) {
+        alert("Rating or popularity is outside the permitted range.");
         return;
-
     }
 
-
-    if (
-        rating < 0 ||
-        rating > 5
-    ) {
-
-        alert(
-            "Rating must be between 0 and 5."
-        );
-
-        return;
-
-    }
-
-
-    if (
-        popularity < 0 ||
-        popularity > 100
-    ) {
-
-        alert(
-            "Popularity must be between 0 and 100."
-        );
-
-        return;
-
-    }
-
-    if (availableCopies === 0) {
-
-        status = "unavailable";
-
-    }
-
-    else {
-
-        status = "available";
-
-    }
-
-    const duplicateId =
-        adminBooks.some(
-            function (book) {
-
-                return book.id === bookId &&
-                    book.id !== id;
-
-            }
-        );
-
-
-    if (duplicateId) {
-
-        alert(
-            "This Book ID already exists."
-        );
-
-        return;
-
-    }
-    if (id) {
-
-        const book =
-            adminBooks.find(
-                function (item) {
-
-                    return item.id === id;
-
-                }
-            );
-
-
-        if (!book) {
-
-            return;
-
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    button.textContent = id ? "Saving…" : "Adding…";
+    try {
+        if (id) {
+            await updateApiBook(id, payload);
+        } else {
+            await createApiBook(payload);
         }
-
-
-        book.title = title;
-
-        book.author = author;
-
-        book.isbn = isbn;
-
-        book.category = category;
-
-        book.year = year;
-
-        book.publisher = publisher;
-
-        book.description = description;
-
-        book.shelf = shelf;
-
-        book.rack = rack;
-
-        book.floor = floor;
-
-        book.totalCopies = totalCopies;
-
-        book.availableCopies =
-            availableCopies;
-
-        book.rating = rating;
-
-        book.popularity =
-            popularity;
-
-        book.status = status;
-
+        closeModal();
+        await loadAdminBooks();
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        button.disabled = false;
+        button.removeAttribute("aria-busy");
     }
-
-    else {
-
-        const newBook = {
-
-            id: bookId,
-
-            title: title,
-
-            author: author,
-
-            isbn: isbn,
-
-            category: category,
-
-            year: year,
-
-            publisher: publisher,
-
-            description: description,
-
-            shelf: shelf,
-
-            rack: rack,
-
-            floor: floor,
-
-            totalCopies: totalCopies,
-
-            availableCopies:
-                availableCopies,
-
-            rating: rating,
-
-            popularity:
-                popularity,
-
-            status: status,
-
-            cover: ""
-
-        };
-
-
-        adminBooks.push(newBook);
-
-    }
-
-
-    saveBooks();
-
-    populateBookCategories();
-
-    closeModal();
-
-    renderBooks();
-
-    renderDashboard();
-
 }
 
 function editBook(id) {
@@ -2909,7 +2468,7 @@ function editBook(id) {
         adminBooks.find(
             function (item) {
 
-                return item.id === id;
+                return String(item.id) === String(id);
 
             }
         );
@@ -2928,42 +2487,19 @@ function editBook(id) {
    24. DELETE BOOK
 ========================================================= */
 
-function deleteBook(id) {
+async function deleteBook(id) {
 
     const book =
         adminBooks.find(
             function (item) {
 
-                return item.id === id;
+                return String(item.id) === String(id);
 
             }
         );
 
 
     if (!book) {
-
-        return;
-
-    }
-
-
-    // Do not delete books with transaction history
-
-    const hasTransactions =
-        adminTransactions.some(
-            function (transaction) {
-
-                return transaction.bookId === id;
-
-            }
-        );
-
-
-    if (hasTransactions) {
-
-        alert(
-            "This book has transaction history and cannot be deleted."
-        );
 
         return;
 
@@ -2983,23 +2519,12 @@ function deleteBook(id) {
     }
 
 
-    adminBooks =
-        adminBooks.filter(
-            function (item) {
-
-                return item.id !== id;
-
-            }
-        );
-
-
-    saveBooks();
-
-    populateBookCategories();
-
-    renderBooks();
-
-    renderDashboard();
+    try {
+        await deleteApiBook(id);
+        await loadAdminBooks();
+    } catch (error) {
+        alert(error.message);
+    }
 
 }
 
@@ -3127,7 +2652,7 @@ document
     .getElementById("bookSearch")
     .addEventListener(
         "input",
-        renderBooks
+        scheduleAdminBookSearch
     );
 
 
@@ -3135,7 +2660,7 @@ document
     .getElementById("bookCategoryFilter")
     .addEventListener(
         "change",
-        renderBooks
+        loadAdminBooks
     );
 
 
@@ -3151,7 +2676,7 @@ document
     .getElementById("bookSort")
     .addEventListener(
         "change",
-        renderBooks
+        loadAdminBooks
     );
 
 document
@@ -3166,7 +2691,7 @@ document
     .getElementById("transactionStatusFilter")
     .addEventListener(
         "change",
-        renderTransactions
+        loadAdminTransactions
     );
 
 document.addEventListener(
@@ -3221,7 +2746,7 @@ document.addEventListener(
             action === "delete-user"
         ) {
 
-            deleteUser(id);
+            deleteUser(id, button);
 
         }
 
@@ -3232,6 +2757,9 @@ document.addEventListener(
 
             deleteBook(id);
 
+        }
+        else if (action === "return-transaction") {
+            returnAdminTransaction(id, button);
         }
 
     }
@@ -3260,7 +2788,7 @@ if (viewAllButton) {
 
 document
     .getElementById("logoutBtn")
-    .addEventListener(
+    ?.addEventListener(
         "click",
         function () {
 
@@ -3269,38 +2797,78 @@ document
                     "Are you sure you want to logout?"
                 );
 
+document.getElementById("adminIssueBookBtn")?.addEventListener("click", openAdminIssueForm);
+
+function openAdminIssueForm() {
+                modalTitle.textContent = "Issue Book";
+                modalBody.innerHTML = `
+                    <form id="adminIssueForm" class="form">
+                        <label class="form-group">
+                            Student MongoDB user ID
+                            <input id="issueUserId" type="text" autocomplete="off" required>
+                        </label>
+                        <label class="form-group">
+                            Book
+                            <select id="issueBookId" required>
+                                <option value="">Select an available book</option>
+                                ${adminBooks.filter(book => Number(book.availableCopies) > 0).map(book =>
+                                    `<option value="${escapeAttribute(book.id)}">${escapeHTML(book.title)} (${Number(book.availableCopies)} available)</option>`
+                                ).join("")}
+                            </select>
+                        </label>
+                        <div id="adminIssueMessage" class="form-message" role="status"></div>
+                        <div class="form-actions">
+                            <button type="button" class="cancel-btn" id="cancelAdminIssue">Cancel</button>
+                            <button type="submit" class="primary-btn">Issue Book</button>
+                        </div>
+                    </form>`;
+                modalOverlay.classList.add("active");
+                document.getElementById("cancelAdminIssue").addEventListener("click", closeModal);
+                document.getElementById("adminIssueForm").addEventListener("submit", async function (event) {
+                    event.preventDefault();
+                    const form = event.currentTarget;
+                    const submit = form.querySelector('[type="submit"]');
+                    const message = document.getElementById("adminIssueMessage");
+                    const userId = document.getElementById("issueUserId").value.trim();
+                    const bookId = document.getElementById("issueBookId").value;
+                    if (!isMongoObjectId(userId) || !isMongoObjectId(bookId)) {
+                        setApiStatus(message, "Enter a valid MongoDB student ID and select a book.", "error");
+                        return;
+                    }
+                    submit.disabled = true;
+                    setApiStatus(message, "Issuing book…");
+                    try {
+                        await issueApiBook(bookId, userId);
+                        closeModal();
+                        await Promise.all([loadAdminBooks(), loadAdminTransactions()]);
+                    } catch (error) {
+                        setApiStatus(message, error.message, "error");
+                    } finally {
+                        submit.disabled = false;
+                    }
+                });
+}
+
+async function returnAdminTransaction(id, button) {
+                if (button.disabled) return;
+                button.disabled = true;
+                try {
+                    await returnApiBook(id);
+                    await Promise.all([loadAdminBooks(), loadAdminTransactions()]);
+                } catch (error) {
+                    alert(error.message);
+                } finally {
+                    button.disabled = false;
+                }
+}
+
 
             if (confirmed) {
-
-                window.location.href =
-    "../../login.html";
-
+                logoutUser();
             }
 
         }
     );
-
-function generateId(prefix) {
-
-    return prefix +
-        Date.now()
-            .toString()
-            .slice(-6);
-
-}
-
-function getToday() {
-
-    const date =
-        new Date();
-
-
-    return date
-        .toISOString()
-        .split("T")[0];
-
-}
-
 
 function capitalize(text) {
 
@@ -3341,12 +2909,41 @@ function escapeAttribute(value) {
 
 }
 
-populateBookCategories();
-renderDashboard();
-renderStudents();
-renderLibrarians();
-renderBooks();
-renderTransactions();
+async function startAdminDashboard() {
+    try {
+        if (!(await requireAuthenticatedRole("admin"))) return;
+    } catch (error) {
+        redirectToLogin(error.status === 401 ? "session" : "connection");
+        return;
+    }
+    const adminUser = getCurrentUser();
+    const displayName = adminUser?.name || "Administrator";
+    const initials = displayName
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part.charAt(0).toUpperCase())
+        .join("");
+    const sidebarName = document.querySelector(".sidebar-profile .profile-details strong");
+    const topName = document.querySelector(".admin-btn .admin-info span");
+    const sidebarAvatar = document.querySelector(".sidebar-profile .profile-avatar");
+    const topAvatar = document.querySelector(".admin-btn .admin-avatar");
+    if (sidebarName) sidebarName.textContent = displayName;
+    if (topName) topName.textContent = displayName;
+    if (sidebarAvatar) sidebarAvatar.textContent = initials;
+    if (topAvatar) topAvatar.textContent = initials;
+    document.body.classList.remove("auth-pending");
+    renderLibrarians();
+    await Promise.all([
+        loadAdminStudents(),
+        loadAdminLibrarians(),
+        loadAdminBooks(),
+        loadAdminTransactions(),
+    ]);
+    renderDashboard();
+}
+
+startAdminDashboard();
 function toggleLogout() {
     const logoutMenu = document.getElementById("logoutMenu");
 
