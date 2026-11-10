@@ -429,7 +429,7 @@ button {
 .book-small-cover {
     width: 48px;
     height: 62px;
-    object-fit: cover;
+    object-fit: contain;
     border-radius: 5px;
     background: #eef3fa;
 }
@@ -1711,7 +1711,7 @@ body.modal-open { overflow: hidden; }
 .book-details-cover {
     width: 130px;
     height: 180px;
-    object-fit: cover;
+    object-fit: contain;
     border-radius: 8px;
     background: #edf2f7;
     box-shadow: 0 8px 18px rgba(15, 42, 82, .12);
