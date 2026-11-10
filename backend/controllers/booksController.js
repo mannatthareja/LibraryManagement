@@ -40,6 +40,17 @@ function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+function nonNegativeInteger(value) {
+  if (
+    (typeof value !== "number" && typeof value !== "string") ||
+    (typeof value === "string" && !value.trim())
+  ) {
+    return null;
+  }
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed >= 0 ? parsed : null;
+}
+
 async function listBooks(req, res, next) {
   try {
     const page = Math.max(Number.parseInt(req.query.page, 10) || 1, 1);
@@ -98,11 +109,15 @@ async function createBook(req, res, next) {
       throw httpError(400, "availableCopies is managed automatically.");
     }
 
-    if (payload.totalCopies === undefined) {
-      payload.totalCopies = 1;
+    const totalCopies = nonNegativeInteger(
+      payload.totalCopies === undefined ? 1 : payload.totalCopies,
+    );
+    if (totalCopies === null) {
+      throw httpError(400, "totalCopies must be a non-negative integer.");
     }
 
-    payload.availableCopies = payload.totalCopies;
+    payload.totalCopies = totalCopies;
+    payload.availableCopies = totalCopies;
 
     const book = await Book.create(payload);
 
@@ -127,10 +142,11 @@ async function updateBook(req, res, next) {
     const filter = { _id: book._id };
     const update = { $set: payload };
     if (Object.hasOwn(payload, "totalCopies")) {
-      const nextTotal = Number(payload.totalCopies);
-      if (!Number.isInteger(nextTotal) || nextTotal < 0) {
+      const nextTotal = nonNegativeInteger(payload.totalCopies);
+      if (nextTotal === null) {
         throw httpError(400, "totalCopies must be a non-negative integer.");
       }
+      payload.totalCopies = nextTotal;
       filter.totalCopies = book.totalCopies;
       filter.$expr = {
         $lte: [{ $subtract: ["$totalCopies", "$availableCopies"] }, nextTotal],

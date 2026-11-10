@@ -1,15 +1,15 @@
 const loginForm = document.getElementById("loginForm");
-const emailInput = document.getElementById("email");
+const institutionalIdInput = document.getElementById("institutionalId");
 const passwordInput = document.getElementById("password");
 const togglePassword = document.getElementById("togglePassword");
 const loginMessage = document.getElementById("loginMessage");
-const emailError = document.getElementById("emailError");
+const institutionalIdError = document.getElementById("institutionalIdError");
 const passwordError = document.getElementById("passwordError");
 const forgotPassword = document.getElementById("forgotPassword");
 
 // SHOW / HIDE PASSWORD
 
-togglePassword.addEventListener("click", function () {
+togglePassword?.addEventListener("click", function () {
   if (passwordInput.type === "password") {
     passwordInput.type = "text";
     togglePassword.textContent = "🙈";
@@ -22,20 +22,14 @@ togglePassword.addEventListener("click", function () {
 // CLEAR OLD ERRORS
 
 function clearErrors() {
-  emailError.textContent = "";
+  institutionalIdError.textContent = "";
   passwordError.textContent = "";
 
-  emailError.classList.remove("show");
+  institutionalIdError.classList.remove("show");
   passwordError.classList.remove("show");
 
   loginMessage.textContent = "";
   loginMessage.className = "login-message";
-}
-
-// CHECK EMAIL
-
-function validateEmail(email) {
-  return /^[^\s@]+@libbrigade\.edu$/i.test(email);
 }
 
 // SHOW ERROR
@@ -47,79 +41,86 @@ function showError(element, message) {
 
 // LOGIN
 
-loginForm.addEventListener("submit", function (event) {
+loginForm?.addEventListener("submit", async function (event) {
   event.preventDefault();
 
   clearErrors();
 
-  const email = emailInput.value.trim();
+  const institutionalId = institutionalIdInput.value.trim();
   const password = passwordInput.value;
-
-  let valid = true;
-  if (email === "") {
-    showError(emailError, "Please enter your official email ID.");
-    valid = false;
-  } else if (!validateEmail(email)) {
-    showError(
-      emailError,
-      "Please use your official @libbrigade.edu email.",
-    );
-    valid = false;
+  if (!institutionalId) {
+    showError(institutionalIdError, "Please enter your institutional ID.");
+    return;
   }
-
-  if (password === "") {
+  if (!password) {
     showError(passwordError, "Please enter your password.");
-    valid = false;
-  }
-
-  if (!valid) {
-    return;
-  }
-  // FIND USER
-
-  const user = users.find(function (user) {
-    return user.email.toLowerCase() === email.toLowerCase();
-  });
-
-  // CHECK EMAIL AND PASSWORD
-
-  if (!user || user.password !== password) {
-    loginMessage.textContent = "Invalid email or password.";
-    loginMessage.className = "login-message show error";
     return;
   }
 
-  // SAVE USER
+  const loginButton = document.getElementById("loginButton");
+  const originalButtonMarkup = loginButton.innerHTML;
+  loginButton.disabled = true;
+  loginButton.setAttribute("aria-busy", "true");
+  loginButton.textContent = "Signing in...";
 
-  localStorage.setItem("currentUser", JSON.stringify(user));
-  localStorage.setItem("loggedInUser", JSON.stringify(user));
+  clearAuthSession();
 
-  // SUCCESS MESSAGE
+  let credentialsAccepted = false;
+  try {
+    const result = await apiRequest("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ institutionalId, password }),
+    });
+    credentialsAccepted = true;
 
-  loginMessage.textContent = "Login successful. Redirecting...";
-  loginMessage.className = "login-message show success";
-
-  // REDIRECT
-
-  setTimeout(function () {
-    if (user.role === "student") {
-      window.location.href = "../student/home.html";
-    } else if (user.role === "librarian") {
-      window.location.href = "../librarian.html";
-    } else if (user.role === "admin") {
-      window.location.href = "../admin/dashboard.html";
-    } else {
-      loginMessage.textContent =
-        "Invalid user role. Please contact the administrator.";
-
-      loginMessage.className = "login-message show error";
+    if (!result?.token || !result.user) {
+      throw new Error("The server returned an incomplete login response.");
     }
-  }, 700);
+
+    localStorage.setItem("token", result.token);
+    const profile = await apiRequest("/api/auth/me");
+    if (!profile?.user?.id || !profile.user.role) {
+      throw new Error("The server returned an incomplete profile.");
+    }
+
+    const user = { ...result.user, ...profile.user };
+    if (!["student", "librarian", "admin"].includes(user.role)) {
+      throw new Error("Your account has an unsupported role. Contact the administrator.");
+    }
+
+    localStorage.setItem("currentUser", JSON.stringify(user));
+    localStorage.setItem("loggedInUser", JSON.stringify(user));
+
+    loginMessage.textContent = "Login successful. Redirecting...";
+    loginMessage.className = "login-message show success";
+    window.location.replace(dashboardUrlForRole(user.role));
+  } catch (error) {
+    clearAuthSession();
+    loginMessage.textContent =
+      error.status === 401 && !credentialsAccepted
+        ? "Invalid institutional ID or password."
+        : error.message || "Unable to sign in. Please try again.";
+    loginMessage.className = "login-message show error";
+  } finally {
+    loginButton.disabled = false;
+    loginButton.removeAttribute("aria-busy");
+    loginButton.innerHTML = originalButtonMarkup;
+  }
 });
+
+const loginReason = new URLSearchParams(window.location.search).get("reason");
+if (loginMessage && loginReason === "session") {
+  loginMessage.textContent = "Your session expired. Please sign in again.";
+  loginMessage.className = "login-message show error";
+} else if (loginMessage && loginReason === "connection") {
+  loginMessage.textContent =
+    "Unable to verify your session. Sign in again when the server is available.";
+  loginMessage.className = "login-message show error";
+}
 
 // FORGOT PASSWORD
 
-forgotPassword.addEventListener("click", function (event) {
+forgotPassword?.addEventListener("click", function (event) {
   event.preventDefault();
 
   alert(
@@ -133,7 +134,11 @@ function getCurrentUser() {
   const user = localStorage.getItem("currentUser");
 
   if (user) {
-    return JSON.parse(user);
+    try {
+      return JSON.parse(user);
+    } catch {
+      clearAuthSession();
+    }
   }
 
   return null;
@@ -142,23 +147,80 @@ function getCurrentUser() {
 // CHECK IF USER IS LOGGED IN
 
 function isLoggedIn() {
-  return getCurrentUser() !== null;
+  return Boolean(localStorage.getItem("token") && getCurrentUser());
+}
+
+function clearAuthSession() {
+  [
+    "token",
+    "currentUser",
+    "loggedInUser",
+    "libbrigadeCurrentUser",
+    "user",
+  ].forEach(function (key) {
+    localStorage.removeItem(key);
+  });
+  sessionStorage.removeItem("libbrigade_librarian_session");
+  sessionStorage.removeItem("librarianSession");
+}
+
+function dashboardUrlForRole(role) {
+  const dashboards = {
+    student: "/pages/student/home.html",
+    librarian: "/pages/librarian.html",
+    admin: "/pages/admin/dashboard.html",
+  };
+  return dashboards[role];
+}
+
+function redirectToLogin(reason) {
+  const query = reason ? `?reason=${encodeURIComponent(reason)}` : "";
+  window.location.replace(`/pages/auth/login.html${query}`);
+}
+
+async function requireAuthenticatedRole(requiredRole) {
+  if (!localStorage.getItem("token")) {
+    redirectToLogin("session");
+    return false;
+  }
+
+  const response = await apiRequest("/api/auth/me");
+  if (!response?.user?.id || !response.user.role) {
+    clearAuthSession();
+    redirectToLogin("session");
+    return false;
+  }
+
+  const user = { ...(getCurrentUser() || {}), ...response.user };
+  localStorage.setItem("currentUser", JSON.stringify(user));
+  localStorage.setItem("loggedInUser", JSON.stringify(user));
+
+  if (!["student", "librarian", "admin"].includes(user.role)) {
+    clearAuthSession();
+    redirectToLogin("session");
+    return false;
+  }
+
+  if (requiredRole && user.role !== requiredRole) {
+    window.location.replace(dashboardUrlForRole(user.role));
+    return false;
+  }
+
+  return true;
 }
 
 // LOGOUT
 
 function logoutUser() {
-  localStorage.removeItem("currentUser");
-  localStorage.removeItem("loggedInUser");
-
-  window.location.href = "../auth/login.html";
+  clearAuthSession();
+  redirectToLogin();
 }
 
 // PROTECT DASHBOARD
 
 function requireLogin() {
   if (!isLoggedIn()) {
-    window.location.href = "../auth/login.html";
+    redirectToLogin("session");
     return false;
   }
 

@@ -3,6 +3,9 @@ const cors = require("cors");
 
 const authRoutes = require("./routes/authRoutes");
 const createBooksRouter = require("./routes/books");
+const createTransactionsRouter = require("./routes/transactions");
+const createUsersRouter = require("./routes/users");
+const createLibrariansRouter = require("./routes/librarians");
 const {
   authenticateToken,
   requireRole,
@@ -48,7 +51,29 @@ app.use(
   "/api/books",
   createBooksRouter({
     authenticate: authenticateToken,
-    authorizeAdmin: requireRole("admin"),
+    authorizeAdmin: requireRole("librarian", "admin"),
+  }),
+);
+
+// Transaction routes require JWT authentication; ownership is enforced by the controller.
+app.use(
+  "/api/transactions",
+  createTransactionsRouter({ authenticate: authenticateToken }),
+);
+
+app.use(
+  "/api/users",
+  createUsersRouter({
+    authenticate: authenticateToken,
+    requireRole,
+  }),
+);
+
+app.use(
+  "/api/librarians",
+  createLibrariansRouter({
+    authenticate: authenticateToken,
+    requireRole,
   }),
 );
 

@@ -38,15 +38,4 @@ const notifications = [
     date: "2026-08-16",
     read: false,
   },
-
-  {
-    id: "N005",
-    userId: "U004",
-    type: "announcement",
-    title: "Library Announcement",
-    message:
-      "The library will remain open until 10 PM during examination week.",
-    date: "2026-08-15",
-    read: false,
-  },
 ];

@@ -20,8 +20,24 @@ const bookSchema = new mongoose.Schema(
     shelf: { type: String, trim: true, maxlength: 50 },
     rack: { type: String, trim: true, maxlength: 100 },
     floor: { type: Number, min: 0, max: 100 },
-    totalCopies: { type: Number, required: true, min: 0, default: 1 },
-    availableCopies: { type: Number, min: 0 },
+    totalCopies: {
+      type: Number,
+      required: true,
+      min: 0,
+      default: 1,
+      validate: {
+        validator: Number.isInteger,
+        message: "totalCopies must be a non-negative integer.",
+      },
+    },
+    availableCopies: {
+      type: Number,
+      min: 0,
+      validate: {
+        validator: Number.isInteger,
+        message: "availableCopies must be a non-negative integer.",
+      },
+    },
     rating: { type: Number, min: 0, max: 5, default: 0 },
     popularity: { type: Number, min: 0, default: 0 },
     cover: { type: String, trim: true, maxlength: 2048 },

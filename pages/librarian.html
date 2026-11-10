@@ -9,7 +9,10 @@
     <link rel="stylesheet" href="../css/librarian.css" />
   </head>
   
-  <body>
+  <body class="auth-pending">
+    <style>
+      body.auth-pending { visibility: hidden; }
+    </style>
     <div class="app-shell">
       <!-- =====================================================
          SIDEBAR
@@ -97,7 +100,7 @@
           </div>
 
           <div class="profile-details">
-            <strong> Neha Kapoor </strong>
+            <strong id="sidebarLibrarianName">Librarian</strong>
 
             <span> Librarian </span>
           </div> 
@@ -148,10 +151,10 @@
             <!-- TOP PROFILE -->
 
             <div class="profile profile-clickable" id="topProfile">
-              <div class="profile-avatar">NK</div>
+              <div class="profile-avatar">L</div>
 
               <div class="profile-text">
-                <strong>Neha Kapoor</strong>
+                <strong id="topLibrarianName">Librarian</strong>
                 <span>Librarian</span>
               </div>
 
@@ -178,7 +181,7 @@
             <div>
               <span class="eyebrow"> LIBRARY AT A GLANCE </span>
 
-              <h1>Welcome back, Neha!</h1>
+              <h1>Welcome back!</h1>
 
               <p>
                 Here's what's happening in your library today. Manage books,
@@ -768,9 +771,16 @@
                 </p>
 
                 <label>
-                  <span> Student </span>
+                  <span> Student MongoDB User ID </span>
 
-                  <select id="studentSelect" required></select>
+                  <input
+                    id="studentSelect"
+                    type="text"
+                    inputmode="text"
+                    autocomplete="off"
+                    placeholder="MongoDB user ID"
+                    required
+                  />
                 </label>
 
                 <label>
@@ -918,7 +928,7 @@
 
               <article class="panel info-card">
                 <h3>Library Support</h3>
-                <p><strong>Librarian:</strong> Neha Kapoor</p>
+                <p><strong>Librarian:</strong> <span id="librarianSupportContact">Library team</span></p>
                 <p>Ask the desk staff for help locating books, renewals, or account questions.</p>
               </article>
             </div>
@@ -939,21 +949,12 @@
     </div>
 
     <!-- =========================================================
-     SHARED DATA
-     ========================================================= -->
-
-    <script src="../data/users.js"></script>
-    <script src="../data/books.js"></script>
-    <script src="../data/categories.js"></script>
-    <script src="../data/transactions.js"></script>
-    <script src="../data/activity.js"></script>
-    <script src="../data/notifications.js"></script>
-    <script src="../data/wishlist.js"></script>
-
-    <!-- =========================================================
      LIBRARIAN JS
      ========================================================= -->
 
+    <script src="../js/common/api.js"></script>
+    <script src="../js/common/auth.js"></script>
+    <script src="../js/common/libraryApi.js"></script>
     <script src="../js/librarian.js"></script>
 
     <!-- =========================================================

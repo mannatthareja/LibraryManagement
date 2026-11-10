@@ -9,7 +9,10 @@
     <link rel="stylesheet" href="../../css/home.css" />
   </head>
 
-  <body>
+  <body class="auth-pending">
+    <style>
+      body.auth-pending { visibility: hidden; }
+    </style>
     <div class="app">
       <!-- ================= SIDEBAR ================= -->
 
@@ -125,11 +128,11 @@
             </button>
 
             <div class="student-profile-mini">
-              <div class="avatar" id="topProfileAvatar">A</div>
+              <div class="avatar" id="topProfileAvatar">S</div>
 
               <div>
-                <strong id="topStudentName">Aarav Sharma</strong>
-                <small id="topStudentInfo"> STU001 • CSE • Sem 5 </small>
+                <strong id="topStudentName">Student</strong>
+                <small id="topStudentInfo"></small>
               </div>
 
               <span>⌄</span>
@@ -144,7 +147,7 @@
         <section id="dashboard" class="page-section dashboard-section">
           <div class="section-heading">
             <div>
-              <h1>Hello <span id="studentFirstName">Aarav</span>! 👋</h1>
+              <h1>Hello <span id="studentFirstName">Student</span>! 👋</h1>
 
               <p>Here's your library overview.</p>
             </div>
@@ -213,7 +216,7 @@
               <div id="dashboardCurrentBooks"></div>
 
               <div class="info-note">
-                ⓘ You can renew eligible books before their due date.
+                ⓘ Return issued books through library staff; your account shows current status and fines.
               </div>
             </div>
 
@@ -228,7 +231,7 @@
 
               <div id="chatMessages" class="chat-messages">
                 <div class="bot-message">
-                  Hi <span id="botStudentName">Aarav</span>! 👋 <br /><br />
+                  Hi <span id="botStudentName">Student</span>! 👋 <br /><br />
                   I'm LibBot, your library assistant. How can I help you today?
                 </div>
               </div>
@@ -582,16 +585,15 @@
 
     <!-- ================= DATA ================= -->
 
-    <script src="../../data/books.js"></script>
-    <script src="../../data/categories.js"></script>
-    <script src="../../data/transactions.js"></script>
-    <script src="../../data/users.js"></script>
     <script src="../../data/wishlist.js"></script>
     <script src="../../data/notifications.js"></script>
     <script src="../../data/activity.js"></script>
 
     <!-- ================= DASHBOARD JS ================= -->
 
+    <script src="../../js/common/api.js"></script>
+    <script src="../../js/common/auth.js"></script>
+    <script src="../../js/common/libraryApi.js"></script>
     <script src="../../js/student/home.js"></script>
   </body>
 </html>

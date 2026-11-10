@@ -76,8 +76,11 @@ Authorization: Bearer <token>
 `authenticateToken` verifies the JWT signature using the server's
 `JWT_SECRET`. A missing or invalid token returns `401 Unauthorized`.
 
-`requireRole(...roles)` is intended to be placed after `authenticateToken` on
-routes that should be limited to selected roles:
+`requireRole(...roles)` is placed after `authenticateToken` on routes limited
+to selected roles. Book create, update, and delete routes require the
+`librarian` or `admin` role. Transaction endpoints require authentication and
+apply student ownership checks in the controller; librarians and admins may
+manage transactions across users.
 
 ```js
 router.get(
@@ -88,11 +91,12 @@ router.get(
 );
 ```
 
-This is an illustrative middleware usage example, not an implemented endpoint.
 If the authenticated user's role is not among the allowed roles,
 `requireRole` returns `403 Forbidden`. A `403` means the request is
 authenticated but lacks permission; `401` means authentication is absent or
-invalid. No current route uses `requireRole`.
+invalid. See [BOOKS_TRANSACTIONS.md](./BOOKS_TRANSACTIONS.md) for Books and
+Transactions endpoint contracts, permissions, loan policy, and the MongoDB
+replica-set/sharded-cluster requirement.
 
 ## PowerShell examples
 
@@ -132,4 +136,34 @@ $headers = @{ Authorization = "Bearer $placeholderToken" }
 Invoke-RestMethod -Method Get -Uri "$baseUrl/api/<PROTECTED_PATH>" -Headers $headers
 ```
 
-The frontend is not integrated with these endpoints by this documentation.
+The frontend uses these authentication endpoints and sends the JWT as a Bearer
+token to protected Books and Transactions routes.
+
+## Admin user management
+
+All `/api/users` routes require a valid JWT and the `admin` role. Responses
+contain profile fields only; password hashes and authentication secrets are
+never returned.
+
+- `GET /api/users?role=student` and `GET /api/users?role=librarian` return
+  `{ "items": [...] }` filtered to the requested role.
+- `POST /api/users` creates a student by default. To create a librarian, send
+  `"role": "librarian"`. Both roles accept `institutionalId`, `name`, `email`,
+  and `department`; students also require `semester`. Optional profile fields
+  include `phone` and `status`. New accounts are active by default, receive a
+  securely generated password hashed using the User model, and the `201`
+  response returns that temporary password once alongside the safe `item`.
+- `PATCH /api/users/:id` updates supported student profile fields. Add
+  `?role=librarian` to update a librarian. Role and authentication fields
+  cannot be changed.
+- `DELETE /api/users/:id` deletes a student only if no transaction references
+  exist. Add `?role=librarian` to target a librarian. Active or historical
+  transaction references return `409 Conflict`; admins cannot be changed
+  through these operations.
+
+The legacy `/api/librarians` routes remain available for compatibility; new
+frontend librarian management uses `/api/users`.
+
+Invalid fields or IDs return `400`; missing accounts return `404`; duplicate
+institutional IDs or emails return `409`; missing/invalid authentication
+returns `401`, and non-admin users receive `403`.

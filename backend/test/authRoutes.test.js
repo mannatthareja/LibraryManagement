@@ -44,3 +44,24 @@ test("GET /api/auth/me requires a valid token and returns only ID and role", asy
     });
   }
 });
+
+test("all transaction routes are registered and require a bearer token", async () => {
+  const server = app.listen(0);
+  await new Promise((resolve) => server.once("listening", resolve));
+
+  try {
+    const baseUrl = `http://127.0.0.1:${server.address().port}/api/transactions`;
+    const requests = [
+      fetch(baseUrl),
+      fetch(`${baseUrl}/transaction-id`),
+      fetch(`${baseUrl}/issue`, { method: "POST" }),
+      fetch(`${baseUrl}/transaction-id/return`, { method: "POST" }),
+    ];
+    const responses = await Promise.all(requests);
+    assert.deepEqual(responses.map((response) => response.status), [401, 401, 401, 401]);
+  } finally {
+    await new Promise((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+    });
+  }
+});

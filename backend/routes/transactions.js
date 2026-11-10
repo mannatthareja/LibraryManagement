@@ -8,8 +8,8 @@ function createTransactionsRouter({ authenticate }) {
   }
 
   const router = express.Router();
-  router.get("/", controller.listTransactions);
-  router.get("/:id", controller.getTransaction);
+  router.get("/", authenticate, controller.listTransactions);
+  router.get("/:id", authenticate, controller.getTransaction);
   router.post("/issue", authenticate, controller.issueBook);
   router.post("/:id/return", authenticate, controller.returnBook);
   router.use((error, req, res, next) => sendControllerError(error, req, res, next));

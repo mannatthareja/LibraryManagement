@@ -26,7 +26,11 @@ async function login(req, res, next) {
       institutionalId: institutionalId.trim(),
     }).select("+passwordHash");
 
-    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    if (
+      !user ||
+      user.status !== "active" ||
+      !(await bcrypt.compare(password, user.passwordHash))
+    ) {
       return res.status(401).json({ error: "Invalid institutional ID or password." });
     }
 
