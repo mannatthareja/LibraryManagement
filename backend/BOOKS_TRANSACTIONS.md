@@ -22,7 +22,9 @@ app.use("/api/transactions", createTransactionsRouter({ authenticate: jwtMiddlew
 - `POST /api/transactions/issue` with `{ "bookId": "...", "userId": "..." }`
 - `POST /api/transactions/:id/return`
 
-Issue and return operations require MongoDB transaction support (a replica set or sharded cluster), because the book stock change and transaction write are committed atomically. `availableCopies` cannot be directly patched; inventory changes through adding/removing total copies and issue/return operations.
+`totalCopies` must be a non-negative integer. It defaults to `1` when omitted during book creation; a new book's `availableCopies` is initialized to that total. `availableCopies` is managed by the API and cannot be supplied on create or patch. Updating `totalCopies` preserves the number of issued copies by adjusting availability by the same amount; reducing the total below the issued-copy count is rejected with `409 Conflict`.
+
+Issue and return operations require MongoDB transaction support (a replica set or sharded cluster), because the book stock change and transaction write are committed atomically. A successful issue decreases availability once. Returning an active transaction increases availability once; a repeated return is rejected with `409 Conflict` and does not change stock. If either database write fails, the transaction rolls back both changes.
 
 ## Loan and Fine Policy
 
