@@ -28,21 +28,29 @@ async function listTransactions(req, res, next) {
     const filter = {};
     if (req.query.userId) filter.user = objectId(req.query.userId, "userId");
     if (req.query.bookId) filter.book = objectId(req.query.bookId, "bookId");
+    let requestedStatus;
     if (req.query.status) {
       if (!["issued", "overdue", "returned"].includes(req.query.status)) {
         throw httpError(400, "status is invalid.");
       }
-      filter.status = req.query.status;
+      requestedStatus = req.query.status;
+      filter.status =
+        requestedStatus === "returned"
+          ? "returned"
+          : { $in: ["issued", "overdue"] };
     }
 
     const transactions = await Transaction.find(filter)
       .populate("book")
       .sort({ issueDate: -1, _id: -1 });
-    const items = transactions.map((transaction) => {
+    let items = transactions.map((transaction) => {
       const item = transaction.toObject();
       Object.assign(item, currentStatusAndFine(transaction));
       return item;
     });
+    if (requestedStatus) {
+      items = items.filter((item) => item.status === requestedStatus);
+    }
     return res.json({ items });
   } catch (error) {
     return sendControllerError(error, req, res, next);
