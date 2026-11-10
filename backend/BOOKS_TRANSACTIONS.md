@@ -5,13 +5,11 @@ The Books and Transactions routers are registered in `app.js` under
 `authenticateToken` JWT middleware and the existing Mongoose `User` model.
 
 Book reads are public. Creating, updating, or deleting a book requires an
-authenticated librarian or admin. Every transaction endpoint requires an
-authenticated user. Students can list and retrieve only their own transactions,
-issue a book only for themselves, and return only their own loans. A student
-request may omit `userId`; the borrower is derived from the verified JWT. If
-provided, it must match that identity. Librarians and admins may view and manage
-transactions across users and issue books only to active student accounts.
-Only active loans can be returned.
+authenticated librarian or admin. Students can list and retrieve only their
+own transactions and return only their own loans; they cannot issue books
+directly. Students submit book requests through `/api/book-requests`.
+Librarians and admins may view and manage transactions across users and issue
+books only to active student accounts. Only active loans can be returned.
 
 ## Endpoints
 
@@ -27,10 +25,23 @@ Only active loans can be returned.
 - `GET /api/transactions/:id` returns `{ "item": {...} }`, subject to ownership
   checks for students.
 - `POST /api/transactions/issue` accepts
-  `{ "bookId": "...", "userId": "..." }` for staff. Students may omit
-  `userId` and are always issued a book for themselves. Returns `201
-  { "item": {...} }`.
+  `{ "bookId": "...", "userId": "..." }` for librarians and admins only.
+  Students receive `403 Forbidden` and must submit a book request instead.
 - `POST /api/transactions/:id/return` returns `{ "item": {...} }`.
+- `GET /api/book-requests` returns the authenticated student's requests or all
+  requests for librarians and admins. An optional `status` filter accepts
+  `pending`, `approved`, or `rejected`.
+- `POST /api/book-requests` (student) accepts `{ "bookId": "..." }` and creates
+  a pending request for the authenticated student.
+- `PATCH /api/book-requests/:id/approve` (librarian/admin) atomically creates
+  the loan transaction, decrements availability, and marks the request approved.
+- `PATCH /api/book-requests/:id/reject` (librarian/admin) marks a pending
+  request rejected without changing inventory.
+
+At most one pending request per student and book is allowed. Approval requires
+an active student and an available copy. Approval uses a MongoDB transaction;
+it requires a replica set or sharded cluster. A failure leaves both the request
+and inventory unchanged.
 
 Transaction records include borrower and book IDs, `issueDate`, `dueDate`,
 `returnDate`, `status`, and `fineAmount`. Book records include `totalCopies`

@@ -4,6 +4,7 @@ const cors = require("cors");
 const authRoutes = require("./routes/authRoutes");
 const createBooksRouter = require("./routes/books");
 const createTransactionsRouter = require("./routes/transactions");
+const createBookRequestsRouter = require("./routes/bookRequests");
 const createUsersRouter = require("./routes/users");
 const createLibrariansRouter = require("./routes/librarians");
 const {
@@ -59,6 +60,14 @@ app.use(
 app.use(
   "/api/transactions",
   createTransactionsRouter({ authenticate: authenticateToken }),
+);
+
+app.use(
+  "/api/book-requests",
+  createBookRequestsRouter({
+    authenticate: authenticateToken,
+    requireRole,
+  }),
 );
 
 app.use(

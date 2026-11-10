@@ -8,6 +8,7 @@
 
 let libraryBooks = [];
 let libraryTransactions = [];
+let libraryBookRequests = [];
 let librarianUser = null;
 
 // ============================================================
@@ -886,6 +887,117 @@ async function loadLibrarianTransactions() {
   }
 }
 
+function renderBookRequests() {
+  const container = document.getElementById("bookRequestsList");
+  if (!container) return;
+
+  container.replaceChildren();
+  if (libraryBookRequests.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty-state";
+    empty.textContent = "No book requests found.";
+    container.appendChild(empty);
+    return;
+  }
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "transaction-table-wrapper";
+  const table = document.createElement("table");
+  table.className = "transaction-table";
+  const header = table.createTHead().insertRow();
+  ["Student", "Book", "Requested", "Status", "Action"].forEach((label) => {
+    const cell = document.createElement("th");
+    cell.textContent = label;
+    header.appendChild(cell);
+  });
+  const body = table.createTBody();
+
+  libraryBookRequests.forEach((request) => {
+    const row = body.insertRow();
+    const student = request.user;
+    const values = [
+      student
+        ? `${student.name} (${student.institutionalId || "student"})`
+        : String(request.userId || "Student"),
+      request.book?.title || "Book unavailable",
+      request.requestDate ? new Date(request.requestDate).toLocaleDateString() : "—",
+    ];
+    values.forEach((value) => {
+      const cell = row.insertCell();
+      cell.textContent = value;
+    });
+
+    const statusCell = row.insertCell();
+    const status = document.createElement("span");
+    status.className = `transaction-status request-${request.status}`;
+    status.textContent =
+      request.status.charAt(0).toUpperCase() + request.status.slice(1);
+    statusCell.appendChild(status);
+
+    const actionCell = row.insertCell();
+    if (request.status === "pending") {
+      for (const decision of ["approve", "reject"]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = decision === "approve" ? "primary-button green-button" : "secondary-button";
+        button.dataset.requestId = request.id;
+        button.dataset.requestDecision = decision;
+        button.textContent = decision === "approve" ? "Approve" : "Reject";
+        actionCell.appendChild(button);
+      }
+    } else {
+      actionCell.textContent = "—";
+    }
+  });
+
+  wrapper.appendChild(table);
+  container.appendChild(wrapper);
+}
+
+async function loadLibrarianBookRequests() {
+  const container = document.getElementById("bookRequestsList");
+  setApiLoading(container, true);
+  if (container) container.innerHTML = '<p class="empty-state">Loading book requests…</p>';
+  try {
+    libraryBookRequests = await listApiBookRequests();
+    renderBookRequests();
+  } catch (error) {
+    libraryBookRequests = [];
+    if (container) {
+      container.innerHTML = `<p class="empty-state" role="alert">${escapeLibrarianText(error.message)}</p>`;
+    }
+  } finally {
+    setApiLoading(container, false);
+  }
+}
+
+async function reviewBookRequest(requestId, decision, button) {
+  if (!isMongoObjectId(requestId) || !button || button.disabled) return;
+  const message = document.getElementById("bookRequestsMessage");
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  setApiStatus(message, decision === "approve" ? "Approving request…" : "Rejecting request…");
+  try {
+    await reviewApiBookRequest(requestId, decision);
+    setApiStatus(
+      message,
+      decision === "approve" ? "Book request approved and issued." : "Book request rejected.",
+      "success",
+    );
+    await Promise.all([
+      loadLibrarianBookRequests(),
+      ...(decision === "approve"
+        ? [loadLibrarianBooks(), loadLibrarianTransactions()]
+        : []),
+    ]);
+  } catch (error) {
+    setApiStatus(message, error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+  }
+}
+
 function escapeLibrarianText(value) {
   return escapeApiHtml(value || "Please try again.");
 }
@@ -1122,6 +1234,20 @@ function setupEventListeners() {
     returnForm.addEventListener("submit", returnBook);
   }
 
+  const requestList = document.getElementById("bookRequestsList");
+  if (requestList) {
+    requestList.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-request-id][data-request-decision]");
+      if (button) {
+        reviewBookRequest(
+          button.dataset.requestId,
+          button.dataset.requestDecision,
+          button,
+        );
+      }
+    });
+  }
+
   // SEARCH
 
   setupSearchEvents();
@@ -1210,7 +1336,11 @@ async function initializeDashboard() {
   }
   updateStudentOptions();
   setupEventListeners();
-  await Promise.all([loadLibrarianBooks(), loadLibrarianTransactions()]);
+  await Promise.all([
+    loadLibrarianBooks(),
+    loadLibrarianTransactions(),
+    loadLibrarianBookRequests(),
+  ]);
 }
 // ============================================================
 // 27. DOM READY

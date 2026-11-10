@@ -54,6 +54,11 @@
             <span>Issue / Return</span>
           </a>
 
+          <a href="#book-requests" class="nav-item">
+            <span class="nav-icon">↗</span>
+            <span>Book Requests</span>
+          </a>
+
           <a href="#transactions" class="nav-item">
             <span class="nav-icon">☷</span>
             <span>Transactions</span>
@@ -829,6 +834,20 @@
                   <span id="returnMessage" class="form-message"></span>
                 </div>
               </form>
+            </div>
+          </section>
+
+          <section id="book-requests" class="section-block">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow">STUDENT REQUESTS</span>
+                <h2>Book Requests</h2>
+                <p>Review student requests and issue approved books.</p>
+              </div>
+            </div>
+            <p id="bookRequestsMessage" class="form-message" role="status" aria-live="polite"></p>
+            <div class="panel transaction-panel" id="bookRequestsList" aria-live="polite">
+              <p class="empty-state">Loading book requests…</p>
             </div>
           </section>
 

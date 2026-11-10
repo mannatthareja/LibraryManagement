@@ -761,6 +761,21 @@ button {
     color: #d02f46;
 }
 
+.status-pending {
+    background: #fff4d6;
+    color: #9a6700;
+}
+
+.status-approved {
+    background: #e7f7ed;
+    color: #16803c;
+}
+
+.status-rejected {
+    background: #ffe8ed;
+    color: #d02f46;
+}
+
 .action-btn {
     border: 1px solid #bdd1ec;
     background: white;

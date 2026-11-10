@@ -2202,6 +2202,21 @@ p {
   background: #dcfce7;
   color: #15803d;
 }
+
+.transaction-status.request-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.transaction-status.request-approved {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.transaction-status.request-rejected {
+  background: #fee2e2;
+  color: #b91c1c;
+}
 /* LIBRARY INFORMATION */
 .library-info-grid {
   display: grid;

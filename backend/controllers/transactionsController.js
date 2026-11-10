@@ -105,23 +105,19 @@ async function issueBook(req, res, next) {
   let session;
   try {
     const user = authenticatedUser(req);
+    if (user.role === "student") {
+      throw httpError(403, "Students cannot issue books directly. Submit a book request instead.");
+    }
     const bookId = objectId(req.body?.bookId, "bookId");
     let borrowerId;
-    if (user.role === "student") {
-      borrowerId = objectId(user.id, "userId");
-      if (req.body?.userId && !sameUserId(objectId(req.body.userId, "userId"), borrowerId)) {
-        throw httpError(403, "Students may only issue books for themselves.");
-      }
-    } else {
-      borrowerId = objectId(req.body?.userId, "userId");
-      const borrower = await userModel().findById(borrowerId).select("role status");
-      if (!borrower) throw httpError(404, "Student not found.");
-      if (borrower.role !== "student") {
-        throw httpError(400, "Books may only be issued to student accounts.");
-      }
-      if (borrower.status !== "active") {
-        throw httpError(403, "Books may only be issued to active student accounts.");
-      }
+    borrowerId = objectId(req.body?.userId, "userId");
+    const borrower = await userModel().findById(borrowerId).select("role status");
+    if (!borrower) throw httpError(404, "Student not found.");
+    if (borrower.role !== "student") {
+      throw httpError(400, "Books may only be issued to student accounts.");
+    }
+    if (borrower.status !== "active") {
+      throw httpError(403, "Books may only be issued to active student accounts.");
     }
 
     session = await mongoose.startSession();

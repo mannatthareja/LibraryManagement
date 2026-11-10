@@ -20,6 +20,7 @@ function loadData(key, defaultValue) {
 // storing data here(hardcoded)
 let studentBooks = [];
 let studentTransactions = [];
+let studentBookRequests = [];
 let studentWishlist = loadData(
   "wishlist",
   typeof wishlist !== "undefined" ? wishlist : [],
@@ -487,9 +488,9 @@ function createBookCard(book) {
                         type="button"
                         class="primary"
                         ${available ? "" : "disabled"}
-                        onclick="issueStudentBook('${book.id}', this)"
+                        onclick="requestStudentBook('${book.id}', this)"
                     >
-                        Issue book
+                        Request Book
                     </button>
 
                 </div>
@@ -502,7 +503,7 @@ function createBookCard(book) {
     `;
 }
 
-async function issueStudentBook(bookId, button) {
+async function requestStudentBook(bookId, button) {
   if (!isMongoObjectId(bookId) || !button || button.disabled) {
     return;
   }
@@ -510,16 +511,16 @@ async function issueStudentBook(bookId, button) {
   const status = button.closest(".book-card")?.querySelector("[data-book-api-status]");
   const originalLabel = button.textContent;
   button.disabled = true;
-  button.textContent = "Issuing…";
+  button.textContent = "Requesting…";
   button.setAttribute("aria-busy", "true");
 
   try {
-    await issueApiBook(bookId);
+    await createApiBookRequest(bookId);
     if (status) {
       status.hidden = false;
-      setApiStatus(status, "Book issued successfully.", "success");
+      setApiStatus(status, "Book request submitted.", "success");
     }
-    await Promise.all([loadStudentBooks(), loadStudentTransactions()]);
+    await Promise.all([loadStudentBooks(), loadStudentBookRequests()]);
   } catch (error) {
     if (status) {
       status.hidden = false;
@@ -530,6 +531,43 @@ async function issueStudentBook(bookId, button) {
     button.textContent = originalLabel;
     button.removeAttribute("aria-busy");
   }
+}
+
+function renderStudentBookRequests() {
+  const container = document.getElementById("myBookRequests");
+  if (!container) return;
+
+  if (studentBookRequests.length === 0) {
+    container.innerHTML = '<div class="empty-state"><strong>No book requests yet</strong><p>Requests you submit will appear here.</p></div>';
+    return;
+  }
+
+  const table = document.createElement("table");
+  table.className = "books-table";
+  const head = table.createTHead();
+  const headingRow = head.insertRow();
+  ["Book", "Requested", "Status"].forEach((label) => {
+    const cell = document.createElement("th");
+    cell.textContent = label;
+    headingRow.appendChild(cell);
+  });
+  const body = table.createTBody();
+
+  studentBookRequests.forEach((request) => {
+    const row = body.insertRow();
+    const bookCell = row.insertCell();
+    bookCell.textContent = request.book?.title || "Book unavailable";
+    const dateCell = row.insertCell();
+    dateCell.textContent = formatDate(request.requestDate);
+    const statusCell = row.insertCell();
+    const badge = document.createElement("span");
+    badge.className = `status-pill status-${request.status}`;
+    badge.textContent =
+      request.status.charAt(0).toUpperCase() + request.status.slice(1);
+    statusCell.appendChild(badge);
+  });
+
+  container.replaceChildren(table);
 }
 
 /* =========================================================
@@ -1809,6 +1847,20 @@ async function loadStudentTransactions() {
   }
 }
 
+async function loadStudentBookRequests() {
+  const container = document.getElementById("myBookRequests");
+  if (container) container.innerHTML = '<div class="empty-state">Loading your book requests…</div>';
+  try {
+    studentBookRequests = await listApiBookRequests();
+    renderStudentBookRequests();
+  } catch (error) {
+    studentBookRequests = [];
+    if (container) {
+      container.innerHTML = `<div class="empty-state"><strong>Could not load book requests</strong><p>${escapeApiMessage(error.message)}</p></div>`;
+    }
+  }
+}
+
 function escapeApiMessage(message) {
   return escapeApiHtml(message || "Please try again.");
 }
@@ -2013,7 +2065,11 @@ async function initializeStudentDashboard() {
   setupLogout();
 
   setupScrollSpy();
-  await Promise.all([loadStudentBooks(), loadStudentTransactions()]);
+  await Promise.all([
+    loadStudentBooks(),
+    loadStudentTransactions(),
+    loadStudentBookRequests(),
+  ]);
 }
 
 /* =========================================================

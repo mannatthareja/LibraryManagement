@@ -146,35 +146,13 @@ test("students cannot retrieve another user's transaction", async () => {
   }
 });
 
-test("student issue derives the borrower from the authenticated identity", async () => {
+test("students cannot issue books directly", async () => {
   const studentId = new mongoose.Types.ObjectId();
-  const bookId = new mongoose.Types.ObjectId();
   const originalStartSession = mongoose.startSession;
-  const originalBookFindOneAndUpdate = Book.findOneAndUpdate;
-  const originalTransactionCreate = Transaction.create;
-  const created = [];
-  let stockFilter;
-  let stockUpdate;
-  let stockOptions;
-  let createOptions;
-  const session = {
-    withTransaction: async (operation) => operation(),
-    endSession: async () => {
-      ended = true;
-    },
-  };
-  let ended = false;
-  mongoose.startSession = async () => session;
-  Book.findOneAndUpdate = async (filter, update, options) => {
-    stockFilter = filter;
-    stockUpdate = update;
-    stockOptions = options;
-    return { _id: bookId };
-  };
-  Transaction.create = async (documents, options) => {
-    created.push(...documents);
-    createOptions = options;
-    return documents;
+  let sessionStarted = false;
+  mongoose.startSession = async () => {
+    sessionStarted = true;
+    throw new Error("A transaction must not start for a student issue request.");
   };
 
   try {
@@ -182,20 +160,18 @@ test("student issue derives the borrower from the authenticated identity", async
       controller.issueBook,
       request(
         { id: String(studentId), role: "student" },
-        { body: { bookId: String(bookId) } },
+        {
+          body: {
+            bookId: String(new mongoose.Types.ObjectId()),
+            userId: String(studentId),
+          },
+        },
       ),
     );
-    assert.equal(response.statusCode, 201);
-    assert.equal(String(created[0].user), String(studentId));
-    assert.equal(stockFilter.availableCopies.$gt, 0);
-    assert.equal(stockUpdate.$inc.availableCopies, -1);
-    assert.equal(stockOptions.session, session);
-    assert.equal(createOptions.session, session);
-    assert.equal(ended, true);
+    assert.equal(response.statusCode, 403);
+    assert.equal(sessionStarted, false);
   } finally {
     mongoose.startSession = originalStartSession;
-    Book.findOneAndUpdate = originalBookFindOneAndUpdate;
-    Transaction.create = originalTransactionCreate;
   }
 });
 

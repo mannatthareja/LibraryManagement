@@ -18,6 +18,35 @@ function normalizeTransactionRecord(transaction) {
   };
 }
 
+function normalizeBookRequestRecord(request) {
+  const book = request.book && typeof request.book === "object"
+    ? normalizeBookRecord(request.book)
+    : null;
+  const user = request.user && typeof request.user === "object"
+    ? request.user
+    : null;
+  return {
+    ...request,
+    id: request.id || request._id,
+    userId: request.userId || user?.id || user?._id || request.user,
+    bookId: book?.id || request.bookId || request.book,
+    book,
+    user,
+    reviewedById:
+      request.reviewedById ||
+      request.reviewedBy?.id ||
+      request.reviewedBy?._id ||
+      request.reviewedBy ||
+      null,
+    transactionId:
+      request.transactionId ||
+      request.transaction?.id ||
+      request.transaction?._id ||
+      request.transaction ||
+      null,
+  };
+}
+
 async function listApiBooks(filters = {}) {
   const params = new URLSearchParams({ page: "1", limit: "100" });
   if (filters.search) params.set("search", filters.search);
@@ -88,6 +117,37 @@ async function returnApiBook(transactionId) {
     { method: "POST" },
   );
   return result?.item ? normalizeTransactionRecord(result.item) : null;
+}
+
+async function listApiBookRequests(filters = {}) {
+  const params = new URLSearchParams();
+  if (filters.status) params.set("status", filters.status);
+  const query = params.toString();
+  const result = await apiRequest(
+    `/api/book-requests${query ? `?${query}` : ""}`,
+  );
+  return Array.isArray(result?.items)
+    ? result.items.map(normalizeBookRequestRecord)
+    : [];
+}
+
+async function createApiBookRequest(bookId) {
+  const result = await apiRequest("/api/book-requests", {
+    method: "POST",
+    body: JSON.stringify({ bookId }),
+  });
+  return result?.item ? normalizeBookRequestRecord(result.item) : null;
+}
+
+async function reviewApiBookRequest(requestId, decision) {
+  if (!["approve", "reject"].includes(decision)) {
+    throw new Error("Book request decision is invalid.");
+  }
+  const result = await apiRequest(
+    `/api/book-requests/${encodeURIComponent(requestId)}/${decision}`,
+    { method: "PATCH" },
+  );
+  return result?.item ? normalizeBookRequestRecord(result.item) : null;
 }
 
 function setApiStatus(element, message, state = "info") {

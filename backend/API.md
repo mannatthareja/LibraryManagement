@@ -78,9 +78,11 @@ Authorization: Bearer <token>
 
 `requireRole(...roles)` is placed after `authenticateToken` on routes limited
 to selected roles. Book create, update, and delete routes require the
-`librarian` or `admin` role. Transaction endpoints require authentication and
-apply student ownership checks in the controller; librarians and admins may
-manage transactions across users.
+`librarian` or `admin` role. Students cannot issue books directly; only
+librarians and admins can call the issue endpoint. Students submit book
+requests, which staff may approve or reject. Transaction endpoints apply
+student ownership checks in the controller; librarians and admins may manage
+transactions across users.
 
 ```js
 router.get(
