@@ -1,0 +1,10 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "./styles/public.css";
+@import "./styles/login.css";
+@import "tailwindcss/utilities.css";
+
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+

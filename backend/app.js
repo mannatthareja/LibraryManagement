@@ -19,7 +19,7 @@ const allowedOrigins = (process.env.FRONTEND_ORIGIN || "http://localhost:5500")
   .map((origin) => origin.trim())
   .filter(Boolean);
 
-// Request logging
+
 app.use((req, res, next) => {
   const startedAt = Date.now();
 
@@ -32,11 +32,10 @@ app.use((req, res, next) => {
   next();
 });
 
-// Middleware
+
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
-// Health check
 app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
@@ -44,10 +43,9 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Authentication routes
 app.use("/api/auth", authRoutes);
 
-// Books routes
+
 app.use(
   "/api/books",
   createBooksRouter({
@@ -56,7 +54,7 @@ app.use(
   }),
 );
 
-// Transaction routes require JWT authentication; ownership is enforced by the controller.
+
 app.use(
   "/api/transactions",
   createTransactionsRouter({ authenticate: authenticateToken }),
@@ -86,12 +84,11 @@ app.use(
   }),
 );
 
-// Not found handler
 app.use((req, res) => {
   res.status(404).json({ error: "Route not found." });
 });
 
-// Error handler
+
 app.use((err, req, res, next) => {
   if (res.headersSent) {
     return next(err);
